@@ -52,7 +52,7 @@ export const LoginPage = ({}: LoginPageProps) => {
         loading={isGoogleLoading}
         disabled={isGoogleLoading}
       />
-      <Typography color="text-semantic-danger">{googleError}</Typography>
+      {googleError && <Typography color="text-semantic-danger">{googleError.message}</Typography>}
     </>
   );
 };

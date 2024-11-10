@@ -1,4 +1,6 @@
-const nextConfig = {
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
   // Needed for `signInWithRedirect` and custom `authDomain` configuration. See https://firebase.google.com/docs/auth/web/redirect-best-practices#proxy-requests
   // If you don't plan to use `signInWithRedirect` or custom `authDomain`, you can safely remove `rewrites` config.
   async rewrites() {
@@ -19,6 +21,16 @@ const nextConfig = {
   },
   env: {
     VERCEL: process.env.VERCEL,
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
+        port: '',
+        pathname: '/*/**',
+      },
+    ],
   },
 };
 
