@@ -1,8 +1,8 @@
-import { firebase } from '@ace/firebase';
+import { getFirebaseApp } from '@ace/firebase';
 import { Entity } from '@ace/firebase/firestore/types';
 import { doc, getDoc, getFirestore } from 'firebase/firestore';
 
-export const firestore = getFirestore(firebase);
+export const firestore = getFirestore(getFirebaseApp());
 
 export const get = async <E extends Entity>(path: string, id: string): Promise<Optional<E>> => {
   const ref = doc(firestore, path, id);
