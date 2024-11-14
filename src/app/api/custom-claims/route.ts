@@ -1,4 +1,4 @@
-import { authConfig } from '@ace/firebase/config';
+import { authConfig } from '@firebase/server.config';
 import { getFirebaseAuth } from 'next-firebase-auth-edge/lib/auth';
 import { refreshNextResponseCookies } from 'next-firebase-auth-edge/lib/next/cookies';
 import { getTokens } from 'next-firebase-auth-edge/lib/next/tokens';

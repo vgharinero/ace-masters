@@ -13,13 +13,23 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
+    "verbatimModuleSyntax": true,
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "@ace/*": ["./src/*"]
+      "@actions/*": ["./src/actions/*"],
+      "@firebase/*": ["./src/adapters/firebase/*"],
+      "@atp-tour/*": ["./src/adapters/atp-tour/*"],
+      "@components/*": ["./src/components/*"],
+      "@constants/*": ["./src/constants/*"],
+      "@contexts/*": ["./src/contexts/*"],
+      "@fonts/*": ["./src/fonts/*"],
+      "@fragments/*": ["./src/fragments/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

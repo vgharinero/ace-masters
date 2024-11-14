@@ -1,26 +1,26 @@
-import type { IconSize, IconVariant } from '@ace/components/icon';
-import type { TypographyVariant } from '@ace/components/typography';
-import type { ButtonHTMLAttributes, DetailedHTMLProps } from 'react';
+import type { IconVariant } from '@components/icon';
+import type { ButtonHTMLAttributes } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'no-background';
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
+export type ButtonWidthVariant = 'hug' | 'fill' | `w-[${number}px]`;
 
-export type ButtonProps = (
-  | {
-      label: string;
-      textVariant?: TypographyVariant;
-      icon?: IconVariant;
-      iconSize?: IconSize;
-    }
-  | {
-      label?: string;
-      textVariant?: TypographyVariant;
-      icon: IconVariant;
-      iconSize?: IconSize;
-    }
-) & {
-  width?: 'hugh' | 'fill' | string;
+type BaseButtonProps = {
   variant?: ButtonVariant;
-  reduced?: boolean;
+  width?: ButtonWidthVariant;
   disabled?: boolean;
-  loading?: boolean;
-} & DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>;
+  danger?: boolean;
+  type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
+  onClick?: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
+};
+
+export type ButtonProps =
+  | ({
+      label: string;
+      icon?: IconVariant;
+      chevron?: boolean;
+    } & BaseButtonProps)
+  | ({
+      label?: string;
+      icon: IconVariant;
+      chevron?: never;
+    } & BaseButtonProps);

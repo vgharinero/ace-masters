@@ -1,4 +1,4 @@
-import type { TextColor } from '@ace/constants/colors';
+import type { TextColor } from '@constants/colors';
 import { iconVariants } from './icon.variants';
 
 export type IconSize = 16 | 20 | 24 | 32 | 48;

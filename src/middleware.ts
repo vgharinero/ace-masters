@@ -1,5 +1,5 @@
-import { PATHS, PUBLIC_PATHS, ROUTES } from '@ace/constants/paths';
-import { authConfig } from '@ace/firebase/config';
+import { PATHS, PUBLIC_PATHS, ROUTES } from '@constants/paths';
+import { authConfig } from '@firebase/server.config';
 import { authMiddleware, redirectToHome, redirectToLogin } from 'next-firebase-auth-edge';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -17,7 +17,7 @@ export const middleware = async (request: NextRequest) => {
     cookieSignatureKeys: authConfig.cookieSignatureKeys,
     serviceAccount: authConfig.serviceAccount,
     experimental_enableTokenRefreshOnExpiredKidHeader: authConfig.experimental_enableTokenRefreshOnExpiredKidHeader,
-    handleValidToken: async (_, headers) => {
+    handleValidToken: async ({}, headers) => {
       if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
         return redirectToHome(request);
       }

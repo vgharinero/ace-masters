@@ -9,18 +9,26 @@
     "lint": "next lint",
     "format": "prettier --check './**/*.{js,jsx,ts,tsx,css,scss,md,json}' --config ./.prettierrc",
     "format:fix": "prettier --write './**/*.{js,jsx,ts,tsx,css,scss,md,json}' --config ./.prettierrc",
-    "prepare": "husky"
+    "prepare": "husky",
+    "new:component": "node ./scripts/new.js component",
+    "new:fragment": "node ./scripts/new.js fragment"
   },
   "dependencies": {
+    "@react-spring/web": "^9.7.5",
+    "@use-gesture/react": "^10.3.1",
+    "cache-manager": "^6.1.3",
+    "clsx": "^2.1.1",
     "firebase": "^11.0.1",
     "firebase-admin": "^12.7.0",
+    "moment": "^2.30.1",
+    "moment-timezone": "^0.5.46",
     "next": "15.0.3",
     "next-firebase-auth-edge": "^1.8.2",
     "react": "19.0.0-rc-66855b96-20241106",
-    "react-dom": "19.0.0-rc-66855b96-20241106",
-    "react-loading-hook": "^1.1.2"
+    "react-dom": "19.0.0-rc-66855b96-20241106"
   },
   "devDependencies": {
+    "@types/luxon": "^3.4.2",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

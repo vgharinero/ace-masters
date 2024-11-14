@@ -1,16 +1,8 @@
-import type { UserInfo } from 'firebase/auth';
-import type { Claims } from 'next-firebase-auth-edge/auth/claims';
+import type { AuthUser } from '@firebase/auth/types';
 import type { ReactNode } from 'react';
 
-export type AuthUser = UserInfo & {
-  idToken: string;
-  customToken?: string;
-  emailVerified: boolean;
-  customClaims: Claims;
-};
-
 export type AuthContextValue = {
-  authUser: Nullable<AuthUser>;
+  serverUser: Nullable<AuthUser>;
 };
 
 export type AuthProviderProps = AuthContextValue & {

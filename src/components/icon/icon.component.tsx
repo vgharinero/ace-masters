@@ -9,7 +9,7 @@ const thicknesses: Record<IconSize, string> = {
   48: '2',
 };
 
-export const Icon = ({ variant: type, size = 24, fill = 'text-content-high' }: IconProps) => {
+export const Icon = ({ variant: type, size = 20, fill = 'text-content-high' }: IconProps) => {
   return (
     <div className={`${fill}`}>
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

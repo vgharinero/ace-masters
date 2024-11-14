@@ -1,39 +1,37 @@
 'use client';
 
-import { loginWithCredential } from '@ace/api';
-import { Button } from '@ace/components/button';
-import { LoadingIcon } from '@ace/components/icon';
-import { Typography } from '@ace/components/typography';
-import { getFirebaseAuth } from '@ace/firebase';
-import { getGoogleProvider, loginWithProvider } from '@ace/firebase/auth';
-import { useRedirectAfterLogin } from '@ace/hooks/useRedirectAfterLogin';
-import { useRedirectParam } from '@ace/hooks/useRedirectParam';
-import { type UserCredential } from 'firebase/auth';
-import { useCallback, useState } from 'react';
-import { useLoadingCallback } from 'react-loading-hook';
+import { Button } from '@components/button';
+import { LoadingIcon } from '@components/icon';
+import { Typography } from '@components/typography';
+import { loginWithProvider } from '@firebase/auth/client';
+import { useAsync } from '@hooks/useAsync';
+import { useRedirectAfterLogin } from '@hooks/useRedirectAfterLogin';
+import { useRedirectParam } from '@hooks/useRedirectParam';
 import type { LoginPageProps } from './login.types';
 
 export const LoginPage = ({}: LoginPageProps) => {
-  const [hasLogged, setHasLogged] = useState(false);
   const redirect = useRedirectParam();
   const redirectAfterLogin = useRedirectAfterLogin();
 
-  const handleLogin = useCallback(
-    async (credential: UserCredential) => {
-      await loginWithCredential(credential);
-      redirectAfterLogin();
-    },
-    [redirectAfterLogin],
-  );
-
-  const [handleLoginWithGoogle, isGoogleLoading, googleError] = useLoadingCallback(async () => {
-    setHasLogged(false);
-
-    const auth = getFirebaseAuth();
-    await handleLogin(await loginWithProvider(auth, getGoogleProvider(auth)));
-
-    setHasLogged(true);
+  const [handleLogin, hasLogged, isLoginLoading, loginError] = useAsync(async () => {
+    await loginWithProvider();
+    redirectAfterLogin();
   });
+
+  // const [isRegisterPending, startRegister] = useTransition();
+
+  // const [handleLoginWithGoogle, isGoogleLoading, googleError] = useLoadingCallback(async () => {
+  //   setHasLogged(false);
+
+  //   await loginWithProvider();
+  //   startRegister(() => registerUserAction());
+  // });
+
+  // useEffect(() => {
+  //   if (isRegisterPending) return;
+  //   redirectAfterLogin();
+  //   setHasLogged(true);
+  // }, [isRegisterPending, redirectAfterLogin]);
 
   return (
     <>
@@ -45,14 +43,8 @@ export const LoginPage = ({}: LoginPageProps) => {
           <LoadingIcon />
         </div>
       )}
-      <Button
-        label="Inicia sesión con Google"
-        icon="user"
-        onClick={handleLoginWithGoogle}
-        loading={isGoogleLoading}
-        disabled={isGoogleLoading}
-      />
-      {googleError && <Typography color="text-semantic-danger">{googleError.message}</Typography>}
+      <Button label="Inicia sesión con Google" icon="users" onClick={handleLogin} disabled={isLoginLoading} />
+      {loginError && <Typography color="text-danger-high">{loginError.message}</Typography>}
     </>
   );
 };

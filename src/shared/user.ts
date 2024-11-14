@@ -1,4 +1,4 @@
-import type { AuthUser } from '@ace/contexts/auth/auth.types';
+import type { AuthUser } from '@firebase/auth/types';
 import type { Tokens } from 'next-firebase-auth-edge';
 import { filterStandardClaims } from 'next-firebase-auth-edge/auth/claims';
 

@@ -1,4 +1,4 @@
-import { LoginPage } from '@ace/app/(public)/login/login.client';
+import { LoginPage } from './login.client';
 
 export default function Login() {
   return (

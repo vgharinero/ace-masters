@@ -8,6 +8,12 @@
   box-sizing: border-box;
 }
 
+*:focus-visible {
+  outline: 2px solid;
+  outline-offset: 2px;
+  outline-color: rgb(var(--tokens-color-highlight-high, 0 115 229));
+}
+
 select {
   appearance: none;
 }

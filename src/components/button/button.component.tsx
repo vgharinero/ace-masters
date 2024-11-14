@@ -1,46 +1,77 @@
-import { Icon, LoadingIcon } from '@ace/components/icon';
-import { Typography } from '@ace/components/typography';
-import { stringWhen } from '@ace/shared/string';
-import type { ButtonProps, ButtonVariant } from './button.types';
+'use client';
 
-const buttonTypesMainClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-semantic-primary text-content-oncolor',
-  secondary: 'bg-transparent border-[1px] border-semantic-primary text-content-high',
-  'no-background': 'bg-transparent text-semantic-primary !px-0 underline underline-offset-[2px]',
+import { Icon } from '@components/icon';
+import { Typography } from '@components/typography';
+import type { BackgroundColor, TextColor } from '@constants/colors';
+import { clsx } from 'clsx';
+import type { ButtonProps } from './button.types';
+
+const getButtonBackgroundColor = ({ variant, disabled, danger }: Partial<ButtonProps>): BackgroundColor => {
+  switch (variant) {
+    case 'primary':
+      if (disabled) return 'bg-background-low';
+      if (danger) return 'bg-danger-high';
+      return 'bg-highlight-high';
+    case 'secondary':
+      if (disabled) return 'bg-background-low';
+      if (danger) return 'bg-danger-low';
+      return 'bg-background-low';
+  }
+  return 'bg-transparent';
 };
 
-export const Button = ({
-  variant = 'primary',
-  label,
-  icon,
-  iconSize = 20,
-  width = 'hugh',
-  reduced,
-  disabled,
-  loading,
-  className,
-  type = 'button',
-  ...props
-}: ButtonProps) => (
-  <button
-    className={`flex justify-center items-center whitespace-nowrap gap-[8px] rounded-[8px] hover:opacity-70 active:opacity-50 disabled:opacity-25 transition-opacity duration-200 ${
-      width === 'hugh' ? 'w-fit' : width === 'fill' ? 'w-full' : `${width}`
-    } ${buttonTypesMainClasses[variant]} ${reduced ? 'h-[40px]' : 'h-[48px]'} ${
-      (icon && !label) || reduced ? 'px-[8px]' : 'px-[16px]'
-    } ${stringWhen('!h-[36px]', icon && !label)} ${className ?? ''}`}
-    disabled={disabled}
-    type={type}
-    {...props}
-  >
-    {loading ? (
-      <LoadingIcon />
-    ) : (
-      icon && <Icon variant={icon} fill={variant !== 'no-background' ? 'inherit' : undefined} size={iconSize} />
-    )}
-    {label && (
-      <Typography variant="low-m" color="inherit" className="transition-none">
-        {label}
-      </Typography>
-    )}
-  </button>
-);
+const getButtonContentColor = ({ variant, disabled, danger }: Partial<ButtonProps>): TextColor => {
+  if (disabled) return 'text-content-low';
+  switch (variant) {
+    case 'primary':
+      return 'text-content-on';
+    case 'secondary':
+    case 'tertiary':
+      if (danger) return 'text-danger-high';
+      return 'text-highlight-high';
+  }
+  return 'text-transparent';
+};
+
+export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', label, chevron, icon, type = 'button', onClick }: ButtonProps) => {
+  if (!label && !icon) throw new Error('Button content unexpected');
+
+  const classes = clsx(
+    'flex',
+    'h-layout-08',
+    'items-center',
+    'rounded-m',
+    'transition-all',
+    'm-layout-01',
+    'selectable',
+    width === 'hug' ? 'w-auto' : width === 'fill' ? 'w-[100%]' : width,
+    getButtonBackgroundColor({ variant, disabled, danger }),
+  );
+
+  const contentClasses = clsx(
+    'flex',
+    'justify-center',
+    'items-center',
+    'gap-layout-01',
+    'w-[100%]',
+    'h-[100%]',
+    'py-layout-02',
+    icon && !label ? 'px-layout-02' : 'px-layout-06',
+  );
+
+  const contentColor = getButtonContentColor({ variant, disabled, danger });
+
+  return (
+    <button className={classes.trim()} onClick={onClick} disabled={disabled} type={type}>
+      <div className={contentClasses.trim()}>
+        {icon && <Icon variant={icon} fill={contentColor} />}
+        {label && (
+          <Typography variant="label" size="L" ellipsis color={contentColor}>
+            {label}
+          </Typography>
+        )}
+        {chevron && <Icon variant="chevron_down" fill={contentColor} />}
+      </div>
+    </button>
+  );
+};

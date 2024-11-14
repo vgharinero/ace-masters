@@ -1,17 +1,19 @@
-import { TabGroup } from '@ace/components/tabs';
-import { PATHS } from '@ace/constants/paths';
-import { PropsWithChildren } from 'react';
+import { PATHS } from '@constants/paths';
+import { TabGroup } from '@fragments/tab-group';
+import type { PropsWithChildren } from 'react';
 
-const HomeLayout = ({ children }: PropsWithChildren) => {
+const PrivateLayout = ({ children }: PropsWithChildren) => {
   return (
     <div className="flex flex-col h-full">
-      <section className="flex-1 bg-background-base">{children}</section>
+      <div className="flex-grow overflow-hidden">
+        <section className="relative flex-grow p-[16px] h-full">{children}</section>
+      </div>
       <footer>
         <TabGroup
           tabs={[
-            { label: 'Inicio', href: PATHS.HOME },
-            { label: 'Grupos', href: PATHS.GROUPS },
-            { label: 'Perfil', href: PATHS.PROFILE },
+            { label: 'Inicio', icon: 'home', href: PATHS.HOME },
+            { label: 'Grupos', icon: 'three_rows', href: PATHS.GROUPS },
+            { label: 'Perfil', icon: 'user', href: PATHS.PROFILE },
           ]}
         />
       </footer>
@@ -19,4 +21,4 @@ const HomeLayout = ({ children }: PropsWithChildren) => {
   );
 };
 
-export default HomeLayout;
+export default PrivateLayout;

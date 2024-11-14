@@ -1,0 +1,13 @@
+export type TimezoneResponse = {
+  sunrise: string;
+  lng: number;
+  countryCode: string;
+  gmtOffset: number;
+  rawOffset: number;
+  sunset: string;
+  timezoneId: string;
+  dstOffset: number;
+  countryName: string;
+  time: string;
+  lat: number;
+};

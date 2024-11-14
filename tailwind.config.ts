@@ -1,16 +1,19 @@
 import type { Config } from 'tailwindcss';
-import { colors } from './src/constants/colors';
+import fig2tw from './tailwind.fig2tw';
 
 export default {
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/contexts/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/fragments/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
-      colors,
+      boxShadow: {
+        focus: '0 0 0 4px rgb(var(--tokens-color-highlight-high))',
+      },
     },
   },
-  plugins: [],
+  plugins: [fig2tw],
 } satisfies Config;

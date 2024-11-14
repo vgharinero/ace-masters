@@ -1,13 +1,16 @@
-import { APP_NAME, COPYRIGHT } from '@ace/constants/texts';
-import { AuthProvider } from '@ace/contexts/auth';
-import { authConfig } from '@ace/firebase/config';
-import { geistMono, geistSans } from '@ace/fonts';
-import { tokensToUser } from '@ace/shared/user';
+import { APP_NAME, COPYRIGHT } from '@constants/texts';
+import { AuthProvider } from '@contexts/auth';
+import { UserProvider } from '@contexts/user';
+import { authConfig } from '@firebase/server.config';
+import { tokensToUser } from '@shared/user';
 import type { Metadata } from 'next';
 import { getTokens } from 'next-firebase-auth-edge';
+import { Manrope } from 'next/font/google';
 import { cookies, headers } from 'next/headers';
 import type { PropsWithChildren } from 'react';
 import './globals.css';
+
+const manrope = Manrope({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -16,14 +19,16 @@ export const metadata: Metadata = {
 
 const RootLayout = async ({ children }: PropsWithChildren<object>) => {
   const tokens = await getTokens(await cookies(), { ...authConfig, headers: await headers() });
-  const authUser = tokens ? tokensToUser(tokens) : null;
+  const serverUser = tokens ? tokensToUser(tokens) : null;
 
   return (
     <html lang="en">
       <head />
-      <body id="root" className={`${geistSans.variable} ${geistMono.variable} antialiased `}>
-        <main className="w-dvw h-dvh bg-background-base overflow-hidden">
-          <AuthProvider authUser={authUser}>{children}</AuthProvider>
+      <body id="root" className={`${manrope.className} antialiased`}>
+        <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
+          <AuthProvider serverUser={serverUser}>
+            <UserProvider>{children}</UserProvider>
+          </AuthProvider>
         </main>
       </body>
     </html>
