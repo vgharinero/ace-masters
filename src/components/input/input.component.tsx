@@ -1,21 +1,7 @@
 import type { InputProps } from './input.types';
 
-export const Input = ({
-  name,
-  placeholder,
-  type = 'text',
-  width = 'fill',
-  label,
-  helper,
-  error,
-  disabled,
-  required,
-}: InputProps) => (
-  <div
-    className={`flex flex-col gap-[4px] text-content-high ${width === 'fill' ? 'w-full' : `${width}px`} ${
-      disabled ? 'opacity-25' : ''
-    }`}
-  >
+export const Input = ({ name, placeholder, type = 'text', width = 'fill', label, helper, error, disabled, required }: InputProps) => (
+  <div className={`flex flex-col gap-[4px] text-content-high ${width === 'fill' ? 'w-full' : `${width}px`} ${disabled ? 'opacity-25' : ''}`}>
     <label htmlFor={name}>{label}</label>
     <input
       name={name}

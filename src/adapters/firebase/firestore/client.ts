@@ -97,10 +97,7 @@ export const remove = async <K extends keyof Routes>(route: K, id: string): Prom
   await deleteDoc(ref);
 };
 
-export const queryDocs = async <K extends keyof Routes>(
-  route: K,
-  constraints: QueryConstraint[],
-): Promise<Routes[K][]> => {
+export const queryDocs = async <K extends keyof Routes>(route: K, constraints: QueryConstraint[]): Promise<Routes[K][]> => {
   const ref = collection(getFirestoreInstance(), route);
   const q = query(ref, ...constraints);
   const querySnapshot = await getDocs(q);
@@ -114,11 +111,7 @@ export const queryDocs = async <K extends keyof Routes>(
 };
 
 // Client exclusive
-export const observe = <K extends keyof Routes>(
-  route: K,
-  id: string,
-  callback: (data: Optional<Routes[K]>) => void,
-) => {
+export const observe = <K extends keyof Routes>(route: K, id: string, callback: (data: Optional<Routes[K]>) => void) => {
   const ref = doc(getFirestoreInstance(), route, id);
 
   const unsubscribe = onSnapshot(ref, (docSnapshot) => {

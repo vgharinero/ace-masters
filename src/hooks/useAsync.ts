@@ -1,8 +1,6 @@
 import { useCallback, useState } from 'react';
 
-export const useAsync = (
-  asyncFunction: () => Promise<unknown>,
-): [() => Promise<void>, boolean, boolean, Optional<Error>] => {
+export const useAsync = (asyncFunction: () => Promise<unknown>): [() => Promise<void>, boolean, boolean, Optional<Error>] => {
   const [error, setError] = useState<Error>();
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);

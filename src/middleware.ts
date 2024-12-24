@@ -45,11 +45,5 @@ export const middleware = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: [
-    '/',
-    '/((?!_next|favicon.ico|__/auth|__/firebase|api|.*\\.).*)',
-    '/api/login',
-    '/api/logout',
-    '/api/refresh-token',
-  ],
+  matcher: ['/', '/((?!_next|favicon.ico|__/auth|__/firebase|api|.*\\.).*)', '/api/login', '/api/logout', '/api/refresh-token'],
 };

@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['cache-manager'],
   experimental: {
     serverActions: {
-      allowedOrigins: ['*.app.github.dev']
-    }
-  }
+      allowedOrigins: ['*.app.github.dev'],
+    },
+  },
 };
 
 export default nextConfig;

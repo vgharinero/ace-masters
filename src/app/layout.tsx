@@ -29,9 +29,7 @@ const RootLayout = async ({ children }: PropsWithChildren<object>) => {
         <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
           <AuthProvider serverUser={serverUser}>
             <UserProvider>
-              <EnhanceProvider>
-                {children}
-              </EnhanceProvider>
+              <EnhanceProvider>{children}</EnhanceProvider>
             </UserProvider>
           </AuthProvider>
         </main>
