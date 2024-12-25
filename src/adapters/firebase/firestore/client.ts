@@ -15,9 +15,9 @@ import {
   query,
   QueryConstraint,
   setDoc,
-  UpdateData,
   updateDoc,
-  WithFieldValue,
+  type UpdateData,
+  type WithFieldValue,
 } from 'firebase/firestore';
 import type { Routes } from './types';
 

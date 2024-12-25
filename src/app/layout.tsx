@@ -9,7 +9,6 @@ import { Manrope } from 'next/font/google';
 import { cookies, headers } from 'next/headers';
 import type { PropsWithChildren } from 'react';
 import './globals.css';
-import { EnhanceProvider } from '@contexts/enhance/enhance.provider';
 
 const manrope = Manrope({ subsets: ['latin'] });
 
@@ -29,7 +28,7 @@ const RootLayout = async ({ children }: PropsWithChildren<object>) => {
         <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
           <AuthProvider serverUser={serverUser}>
             <UserProvider>
-              <EnhanceProvider>{children}</EnhanceProvider>
+              {children}
             </UserProvider>
           </AuthProvider>
         </main>

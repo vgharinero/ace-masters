@@ -3,6 +3,7 @@
 import { Message } from '@components/message';
 import { Tag } from '@components/tag';
 import { useUser } from '@contexts/user';
+import { update } from '@firebase/firestore/client';
 import { entries } from '@shared/object';
 
 export const WallSection = () => {
@@ -26,8 +27,13 @@ export const WallSection = () => {
           <div key={timestamp} className="flex flex-col gap-layout-02">
             <Tag label={label} />
             <div className="flex flex-col gap-layout-02">
-              {messages.map((message) => (
-                <Message key={message.content} {...message} reactionable />
+              {messages.map((message, i) => (
+                <Message key={message.content} {...message} reactionable onReaction={(emoji) => {
+                  // TODO: improve logic
+                  const updatedMessages = messages;
+                  updatedMessages[i] = { ...message, reaction: emoji }
+                  update('users', user.id, { messages: { ...user.messages, [timestamp]: updatedMessages }})
+                }}/>
               ))}
             </div>
           </div>

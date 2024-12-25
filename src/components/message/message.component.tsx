@@ -5,22 +5,21 @@ import { useEffect, useState } from 'react';
 import type { MessageProps } from './message.types';
 import { clsx } from 'clsx';
 
-export const Message = ({ content, user, reaction }: MessageProps) => {
+export const Message = ({ content, user, reaction, onReaction }: MessageProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [props, api] = useSpring(() => ({ scale: 1 }));
 
-  let pressTimer: Nullable<NodeJS.Timeout>;
+  let pressTimer: Optional<NodeJS.Timeout>;
   const bind = useGesture({
     onPointerDown: () => {
-      api.start({ scale: 1.1 });
+      api.start({ scale: 1.05 });
       pressTimer = setTimeout(() => {
+        navigator.vibrate?.(200)
         setIsOpen(true);
       }, 400);
     },
     onPointerUp: () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-      }
+      clearTimeout(pressTimer);
       if (!isOpen) {
         api.start({ scale: 1 });
       }
@@ -33,8 +32,9 @@ export const Message = ({ content, user, reaction }: MessageProps) => {
     }
   }, [api, isOpen]);
 
+  // TODO: do not create one background drop filter per message, but one for all
   return (
-    <div onMouseEnter={() => setIsOpen(true)} onMouseLeave={() => setIsOpen(false)}>
+    <div className='relative'>
       <animated.div
         {...bind()}
         style={{ ...props }}
@@ -59,9 +59,15 @@ export const Message = ({ content, user, reaction }: MessageProps) => {
             {content}
           </Typography>
         </div>
-        <Typography>{reaction}</Typography>
+        <Typography variant='title' size='M'>{reaction}</Typography>
+        <div className={clsx('absolute', 'bottom-[calc(100%_+_4px)]', 'bg-background-high', 'px-layout-02', 'py-layout-01', 'rounded-m', 'flex', 'gap-layout-02', !isOpen && 'hidden')}>
+          {['😀', '🫡', '🤮', '💩', '🤙', '🐒'].map(emoji => <div key={emoji} onClick={() => {
+            setIsOpen(false);
+            onReaction(emoji);
+          }}><Typography variant='title' size='M'>{emoji}</Typography></div>)}
+        </div>
       </animated.div>
-      <div className={clsx('fixed', 'top-0', 'bottom-0', 'left-0', 'right-0', 'pointer-events-none', 'z-40', isOpen && 'backdrop-blur-sm')} />
+      <div className={clsx('fixed', 'top-0', 'bottom-0', 'left-0', 'right-0', 'z-40', isOpen ? 'backdrop-blur-sm' : 'pointer-events-none')} onClick={() => setIsOpen(false)}/>
     </div>
   );
 };
