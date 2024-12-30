@@ -1,12 +1,10 @@
-import { Typography } from '@components/typography';
-import 'moment-timezone';
 import type { TournamentCardProps } from './tournament-card.types';
 
-export const TournamentCard = ({ tournament }: TournamentCardProps) => {
+export const TournamentCard = ({}: TournamentCardProps) => {
   return (
-    <div key={tournament.name} className="bg-background-low flex justify-between p-[16px] rounded-[12px]">
+    <div className="bg-background-low flex justify-between p-[16px] rounded-[12px]">
       <div>
-        <Typography variant="body" size="M">
+        {/* <Typography variant="body" size="M">
           {tournament.name}
         </Typography>
         <Typography variant="body" size="M">
@@ -21,7 +19,7 @@ export const TournamentCard = ({ tournament }: TournamentCardProps) => {
         </Typography>
         <Typography variant="body" size="M" color="text-content-mid">
           {tournament.type}
-        </Typography>
+        </Typography> */}
       </div>
     </div>
   );

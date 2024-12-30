@@ -27,9 +27,7 @@ const RootLayout = async ({ children }: PropsWithChildren<object>) => {
       <body id="root" className={`${manrope.className} antialiased`}>
         <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
           <AuthProvider serverUser={serverUser}>
-            <UserProvider>
-              {children}
-            </UserProvider>
+            <UserProvider>{children}</UserProvider>
           </AuthProvider>
         </main>
       </body>

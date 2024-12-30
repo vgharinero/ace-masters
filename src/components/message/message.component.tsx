@@ -14,7 +14,7 @@ export const Message = ({ content, user, reaction, onReaction }: MessageProps) =
     onPointerDown: () => {
       api.start({ scale: 1.05 });
       pressTimer = setTimeout(() => {
-        navigator.vibrate?.(200)
+        navigator.vibrate?.(200);
         setIsOpen(true);
       }, 400);
     },
@@ -34,7 +34,7 @@ export const Message = ({ content, user, reaction, onReaction }: MessageProps) =
 
   // TODO: do not create one background drop filter per message, but one for all
   return (
-    <div className='relative'>
+    <div className="relative">
       <animated.div
         {...bind()}
         style={{ ...props }}
@@ -59,15 +59,41 @@ export const Message = ({ content, user, reaction, onReaction }: MessageProps) =
             {content}
           </Typography>
         </div>
-        <Typography variant='title' size='M'>{reaction}</Typography>
-        <div className={clsx('absolute', 'bottom-[calc(100%_+_4px)]', 'bg-background-high', 'px-layout-02', 'py-layout-01', 'rounded-m', 'flex', 'gap-layout-02', !isOpen && 'hidden')}>
-          {['😀', '🫡', '🤮', '💩', '🤙', '🐒'].map(emoji => <div key={emoji} onClick={() => {
-            setIsOpen(false);
-            onReaction(emoji);
-          }}><Typography variant='title' size='M'>{emoji}</Typography></div>)}
+        <Typography variant="title" size="M">
+          {reaction}
+        </Typography>
+        <div
+          className={clsx(
+            'absolute',
+            'bottom-[calc(100%_+_4px)]',
+            'bg-background-high',
+            'px-layout-02',
+            'py-layout-01',
+            'rounded-m',
+            'flex',
+            'gap-layout-02',
+            !isOpen && 'hidden',
+          )}
+        >
+          {['😀', '🫡', '🤮', '💩', '🤙', '🐒'].map((emoji) => (
+            <div
+              key={emoji}
+              onClick={() => {
+                setIsOpen(false);
+                onReaction(emoji);
+              }}
+            >
+              <Typography variant="title" size="M">
+                {emoji}
+              </Typography>
+            </div>
+          ))}
         </div>
       </animated.div>
-      <div className={clsx('fixed', 'top-0', 'bottom-0', 'left-0', 'right-0', 'z-40', isOpen ? 'backdrop-blur-sm' : 'pointer-events-none')} onClick={() => setIsOpen(false)}/>
+      <div
+        className={clsx('fixed', 'top-0', 'bottom-0', 'left-0', 'right-0', 'z-40', isOpen ? 'backdrop-blur-sm' : 'pointer-events-none')}
+        onClick={() => setIsOpen(false)}
+      />
     </div>
   );
 };

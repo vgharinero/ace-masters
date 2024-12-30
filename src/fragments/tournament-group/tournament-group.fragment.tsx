@@ -6,7 +6,7 @@ export const TournamentGroup = ({ chipProps, tournaments }: TournamentGroupProps
   <div className="flex flex-col gap-[12px]">
     <Chip {...chipProps} />
     {tournaments.map((tournament) => (
-      <TournamentCard key={tournament.name} tournament={tournament} />
+      <TournamentCard key={JSON.stringify(tournament)} tournament={tournament} />
     ))}
   </div>
 );

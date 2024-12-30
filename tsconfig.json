@@ -22,7 +22,6 @@
     "paths": {
       "@actions/*": ["./src/actions/*"],
       "@firebase/*": ["./src/adapters/firebase/*"],
-      "@atp-tour/*": ["./src/adapters/atp-tour/*"],
       "@components/*": ["./src/components/*"],
       "@constants/*": ["./src/constants/*"],
       "@contexts/*": ["./src/contexts/*"],
