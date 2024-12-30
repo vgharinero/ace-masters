@@ -3,41 +3,47 @@
 import { useAuth } from '@contexts/auth';
 import { loginWithCustomToken } from '@firebase/auth/client';
 import { observe } from '@firebase/firestore/client';
+import type { FirestoreUser } from '@firebase/firestore/types';
 import { buildClientLogger } from '@shared/logger';
-import { useEffect, useState, type FunctionComponent } from 'react';
+import type { Unsubscribe } from 'firebase/auth';
+import { useEffect, useRef, useState, type FunctionComponent } from 'react';
 import { UserContext } from './user.context';
 import type { UserProviderProps } from './user.types';
-import type { FirestoreUser } from '@firebase/firestore/types';
 
 const log = buildClientLogger('Contexts.User.Provider');
 
 export const UserProvider: FunctionComponent<UserProviderProps> = ({ children }) => {
-  const { serverUser: authUser } = useAuth();
-
+  const { serverUser } = useAuth();
   const [user, setUser] = useState<Nullable<FirestoreUser>>(null);
-  const [logged, setLogged] = useState(false);
+  const unsubscribe = useRef<Nullable<Unsubscribe>>(null);
 
   useEffect(() => {
-    if (authUser?.customToken && !logged) {
-      log('Loggin in with custom token');
-      loginWithCustomToken(authUser.customToken).then(() => setLogged(true));
-    }
-  }, [authUser, logged]);
-
-  useEffect(() => {
-    if (!authUser?.customToken) {
-      log('Custom token not present', 'warn');
+    if (!serverUser) {
+      log('User is not logged');
+      unsubscribe.current?.();
+      unsubscribe.current = null;
       return;
     }
 
-    if (!logged) {
-      log('Not logged with custom token yet', 'warn');
-      return;
-    }
+    const observeUser = async () => {
+      if (!serverUser.customToken) {
+        log('Custom token not present', 'warn');
+        setUser(null);
+        return;
+      }
 
-    const unsubscribe = observe('users', authUser.uid, (user) => setUser(user ?? null));
-    return () => unsubscribe();
-  }, [authUser, logged]);
+      await loginWithCustomToken(serverUser.customToken);
+
+      unsubscribe.current?.();
+      unsubscribe.current = observe('users', serverUser.uid, (user) => setUser(user ?? null));
+    };
+
+    observeUser();
+    return () => {
+      unsubscribe.current?.();
+      unsubscribe.current = null;
+    };
+  }, [serverUser]);
 
   return <UserContext.Provider value={{ user }}>{children}</UserContext.Provider>;
 };

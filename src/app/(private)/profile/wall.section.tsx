@@ -5,6 +5,7 @@ import { Tag } from '@components/tag';
 import { useUser } from '@contexts/user';
 import { update } from '@firebase/firestore/client';
 import { entries } from '@shared/object';
+import { Fragment } from 'react';
 
 export const WallSection = () => {
   const { user } = useUser();
@@ -28,12 +29,22 @@ export const WallSection = () => {
             <Tag label={label} />
             <div className="flex flex-col gap-layout-02">
               {messages.map((message, i) => (
-                <Message key={message.content} {...message} reactionable onReaction={(emoji) => {
-                  // TODO: improve logic
-                  const updatedMessages = messages;
-                  updatedMessages[i] = { ...message, reaction: emoji }
-                  update('users', user.id, { messages: { ...user.messages, [timestamp]: updatedMessages }})
-                }}/>
+                <Fragment key={message.content}>
+                  <Message
+                    {...message}
+                    reactionable
+                    onReaction={(emoji) => {
+                      // TODO: improve logic
+                      const updatedMessages = messages;
+                      updatedMessages[i] = { ...message, reaction: emoji };
+                      update('users', user.id, { messages: { ...user.messages, [timestamp]: updatedMessages } });
+                    }}
+                  />
+                  <div className="w-full h-layout-10 bg-red-500" />
+                  <div className="w-full h-layout-10 bg-red-500" />
+                  <div className="w-full h-layout-10 bg-red-500" />
+                  <div className="w-full h-layout-10 bg-red-500" />
+                </Fragment>
               ))}
             </div>
           </div>

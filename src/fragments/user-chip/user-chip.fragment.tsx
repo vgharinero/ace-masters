@@ -1,19 +1,25 @@
 'use client';
 
-import { Icon } from '@components/icon';
+import { Button } from '@components/button';
 import { Typography } from '@components/typography';
 import { useUser } from '@contexts/user';
+import { logout } from '@firebase/auth/client';
+import { DropdownMenu } from '@fragments/dropdown-menu';
+import { useAsync } from '@hooks/useAsync';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import type { UserChipProps } from './user-chip.types';
 
 export const UserChip = ({}: UserChipProps) => {
-  // const router = useRouter();
+  const router = useRouter();
   const { user } = useUser();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // const [handleLogout, hasLogout, isLogoutLoading] = useAsync(async () => {
-  //   await logout();
-  //   router.refresh();
-  // });
+  const [handleLogout, ,] = useAsync(async () => {
+    await logout();
+    router.refresh();
+  });
 
   if (!user) {
     return null;
@@ -32,7 +38,15 @@ export const UserChip = ({}: UserChipProps) => {
           </Typography>
         </div>
       </div>
-      <Icon variant="options_horizontal" fill="text-highlight-high" />
+      <div className="relative">
+        <Button variant="tertiary" icon="more" onClick={() => setIsMenuOpen(true)} />
+        <DropdownMenu
+          items={[{ label: 'Cerrar sesión', color: 'text-danger-high', onClick: handleLogout }]}
+          isOpen={isMenuOpen}
+          onClose={() => setIsMenuOpen(false)}
+          width="w-[180px]"
+        />
+      </div>
     </div>
   );
 };

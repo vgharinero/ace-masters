@@ -38,11 +38,9 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
 
   const classes = clsx(
     'flex',
-    'h-layout-08',
     'items-center',
     'rounded-m',
     'transition-all',
-    'm-layout-01',
     'selectable',
     width === 'hug' ? 'w-auto' : width === 'fill' ? 'w-[100%]' : width,
     getButtonBackgroundColor({ variant, disabled, danger }),
@@ -55,15 +53,15 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
     'gap-layout-01',
     'w-[100%]',
     'h-[100%]',
-    'py-layout-02',
+    'py-layout-04',
     icon && !label ? 'px-layout-02' : 'px-layout-06',
   );
 
   const contentColor = getButtonContentColor({ variant, disabled, danger });
 
   return (
-    <button className={classes.trim()} onClick={onClick} disabled={disabled} type={type}>
-      <div className={contentClasses.trim()}>
+    <button className={classes} onClick={onClick} disabled={disabled} type={type}>
+      <div className={contentClasses}>
         {icon && <Icon variant={icon} fill={contentColor} />}
         {label && (
           <Typography variant="label" size="L" ellipsis color={contentColor}>

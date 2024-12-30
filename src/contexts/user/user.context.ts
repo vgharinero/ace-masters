@@ -1,7 +1,7 @@
 'use client';
 
-import type { UserContextValue } from './user.types';
 import { createContext, useContext } from 'react';
+import type { UserContextValue } from './user.types';
 
 export const UserContext = createContext<UserContextValue>({ user: null });
 export const useUser = () => {

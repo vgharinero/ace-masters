@@ -33,12 +33,12 @@ const getFirestoreInstance = () => {
 };
 
 export const get = async <K extends keyof Routes>(route: keyof Routes, id: string): Promise<Optional<Routes[K]>> => {
-  log('Getting ' + route + '/' + id);
+  log(`Getting ${route}/${id}`);
   const ref = doc(getFirestoreInstance(), route, id);
   const entityDoc = await getDoc(ref);
 
   if (entityDoc.exists()) {
-    log('Got it: ' + JSON.stringify(entityDoc.data()));
+    log('Got it!');
     return entityDoc.data() as Routes[K];
   }
 
@@ -47,43 +47,45 @@ export const get = async <K extends keyof Routes>(route: keyof Routes, id: strin
 };
 
 export const getAll = async <K extends keyof Routes>(route: K): Promise<Routes[K][]> => {
-  log('Getting all' + route);
+  log(`Getting all in ${route}`);
+
   const ref = collection(getFirestoreInstance(), route);
   const querySnapshot = await getDocs(ref);
   const docsArray: Routes[K][] = [];
+  querySnapshot.forEach((doc) => docsArray.push(doc.data() as Routes[K]));
+  log(`Got ${docsArray.length} docs!`);
 
-  querySnapshot.forEach((doc) => {
-    docsArray.push(doc.data() as Routes[K]);
-  });
-
-  log('Got it: ' + JSON.stringify(querySnapshot.docs.map((d) => d.data())));
   return docsArray;
 };
 
 export const exists = async <K extends keyof Routes>(route: K, id: string): Promise<boolean> => {
-  log('Does ' + route + '/' + id + ' exists?');
+  log(`Does ${route}/${id} exists?`);
+
   const ref = doc(getFirestoreInstance(), route, id);
   const docSnapshot = await getDoc(ref);
-
   log(docSnapshot.exists() ? 'Yes' : 'No');
+
   return docSnapshot.exists();
 };
 
 export const set = async <K extends keyof Routes>(route: K, id: string, data: Routes[K]): Promise<void> => {
-  log('Set ' + route + '/' + id);
+  log(`Set doc in ${route}/${id}`);
+
   const ref = doc(getFirestoreInstance(), route, id);
   await setDoc(ref, data);
+  log(`Done!`);
 };
 
 export const add = async <K extends keyof Routes>(route: K, data: Routes[K]): Promise<string> => {
-  log('Add new doc in ' + route);
+  log(`Add new doc in ${route}`);
+
   const ref = collection(getFirestoreInstance(), route);
   const docRef = await addDoc(ref, data);
+  log(`Done! id=${docRef.id}`);
 
-  log('Done it with id: ' + docRef.id);
   await updateDoc(docRef, { id: docRef.id });
+  log(`Doc's been enriched with id`);
 
-  log('Doc enriched with id');
   return docRef.id;
 };
 
@@ -112,15 +114,27 @@ export const queryDocs = async <K extends keyof Routes>(route: K, constraints: Q
 
 // Client exclusive
 export const observe = <K extends keyof Routes>(route: K, id: string, callback: (data: Optional<Routes[K]>) => void) => {
+  log(`Observing ${route}/${id}`);
   const ref = doc(getFirestoreInstance(), route, id);
 
-  const unsubscribe = onSnapshot(ref, (docSnapshot) => {
-    if (docSnapshot.exists()) {
-      callback(docSnapshot.data() as Routes[K]);
-    } else {
+  const unsubscribe = onSnapshot(
+    ref,
+    (docSnapshot) => {
+      if (docSnapshot.exists()) {
+        callback(docSnapshot.data() as Routes[K]);
+      } else {
+        log('The observed doc does not exist', 'warn');
+        callback(undefined);
+      }
+    },
+    (error) => {
+      if (error.code === 'permission-denied') {
+        log('Unsubscribing due to insufficient permissions', 'warn');
+        unsubscribe();
+      }
       callback(undefined);
-    }
-  });
+    },
+  );
 
   return unsubscribe;
 };
@@ -128,13 +142,23 @@ export const observe = <K extends keyof Routes>(route: K, id: string, callback: 
 export const observeCollection = <K extends keyof Routes>(route: K, callback: (data: Routes[K][]) => void) => {
   const ref = collection(getFirestoreInstance(), route);
 
-  const unsubscribe = onSnapshot(ref, (querySnapshot) => {
-    const docsArray: Routes[K][] = [];
-    querySnapshot.forEach((doc) => {
-      docsArray.push(doc.data() as Routes[K]);
-    });
-    callback(docsArray);
-  });
+  const unsubscribe = onSnapshot(
+    ref,
+    (querySnapshot) => {
+      const docsArray: Routes[K][] = [];
+      querySnapshot.forEach((doc) => {
+        docsArray.push(doc.data() as Routes[K]);
+      });
+      callback(docsArray);
+    },
+    (error) => {
+      if (error.code === 'permission-denied') {
+        log('Unsubscribing due to insufficient permissions', 'warn');
+        unsubscribe();
+      }
+      callback([]);
+    },
+  );
 
   return unsubscribe;
 };

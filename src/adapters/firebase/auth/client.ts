@@ -109,8 +109,8 @@ export const loginWithCustomToken = async (serverCustomToken: string) => {
     log('No custom token found', 'error');
     throw new Error('Invalid custom token');
   }
+  log(`Got custom token: ${customToken}`);
 
-  log('Got custom token: ' + customToken);
   await signInWithCustomToken(getAuthInstance(), customToken);
   log('Logged in with custom token');
 };

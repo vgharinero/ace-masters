@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     VERCEL: process.env.VERCEL,
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

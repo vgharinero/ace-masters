@@ -10,10 +10,16 @@
 //   required?: boolean;
 // };
 
-export type InputVariant = 'text-field' | 'text-area' | 'select' | 'password' | 'search'
+export type InputVariant = Exclude<InputProps['variant'], undefined>;
 
-export type InputProps = {
-  variant?: InputVariant;
+type BaseInputProps = {
+  name: string;
+  placeholder: string;
   label?: string;
   helper?: string;
-}
+  error?: boolean;
+  disabled?: boolean;
+};
+
+export type InputProps = ({ variant: 'search'; label?: never } | { variant?: 'text-field' | 'text-area' | 'select' | 'password'; label?: string }) &
+  BaseInputProps;

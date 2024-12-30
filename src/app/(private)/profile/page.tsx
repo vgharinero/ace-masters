@@ -6,7 +6,7 @@ import { WallSection } from './wall.section';
 
 const ProfilePage = () => {
   return (
-    <div className="flex flex-col gap-layout-05">
+    <div className="flex flex-col gap-layout-05 h-full">
       <UserChip />
       <SectionSelector
         sections={[

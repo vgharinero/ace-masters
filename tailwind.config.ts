@@ -1,3 +1,4 @@
+import tw_scrollbar from 'tailwind-scrollbar';
 import type { Config } from 'tailwindcss';
 import fig2tw from './tailwind.fig2tw';
 
@@ -15,5 +16,5 @@ export default {
       },
     },
   },
-  plugins: [fig2tw],
+  plugins: [fig2tw, tw_scrollbar],
 } satisfies Config;

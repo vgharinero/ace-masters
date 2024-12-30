@@ -22,7 +22,7 @@ select::-ms-expand {
   display: none;
 }
 
-/* Disable highlit color input */
+/* Disable highlight color input */
 input,
 textarea,
 button,

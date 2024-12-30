@@ -1,9 +1,5 @@
-import { Input } from '@components/input';
-
-const GroupsPage = () => (
-  <div>
-    <Input />
-  </div>
-);
+const GroupsPage = () => {
+  return <div className="w-full h-full bg-black"></div>;
+};
 
 export default GroupsPage;
