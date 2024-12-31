@@ -1,6 +1,8 @@
-import type { ChipProps } from '@components/chip';
+import type { TournamentState } from '@components/tournament-card';
+import type { Tournament } from '@firebase/firestore/types';
 
 export type TournamentGroupProps = {
-  chipProps: ChipProps;
-  tournaments: object[];
+  label?: string;
+  tournaments: Tournament[];
+  state: TournamentState;
 };

@@ -1,3 +1,8 @@
+import type { Tournament } from '@firebase/firestore/types';
+
+export type TournamentState = 'old' | 'live' | 'soon' | 'next';
+
 export type TournamentCardProps = {
-  tournament: object;
+  state: TournamentState;
+  tournament: Tournament;
 };

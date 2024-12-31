@@ -1,25 +1,66 @@
+import { LocalizedCountDown, LocalizedDateRange } from '@components/localized-date';
+import { Typography } from '@components/typography';
+import { clsx } from 'clsx';
+import Image from 'next/image';
 import type { TournamentCardProps } from './tournament-card.types';
 
-export const TournamentCard = ({}: TournamentCardProps) => {
+export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
   return (
-    <div className="bg-background-low flex justify-between p-[16px] rounded-[12px]">
-      <div>
-        {/* <Typography variant="body" size="M">
-          {tournament.name}
-        </Typography>
-        <Typography variant="body" size="M">
-          {tournament.surface}
-        </Typography>
-      </div>
-      <div className="flex flex-col items-end">
-        <Typography variant="body" size="M" color="text-content-mid">
-          {tournament.start.clone().tz('Europe/Madrid').format('DD-MM-YY HH:mm')}
-          {' : '}
-          {tournament.end.clone().tz('Europe/Madrid').format('DD-MM-YY HH:mm')}
-        </Typography>
-        <Typography variant="body" size="M" color="text-content-mid">
-          {tournament.type}
-        </Typography> */}
+    <div className="w-full rounded-m overflow-hidden bg-background-base">
+      {state !== 'old' && (
+        <div
+          className={clsx(
+            'w-full',
+            'flex',
+            'justify-center',
+            'items-center',
+            'py-layout-01',
+            state === 'live' ? 'bg-success-high' : state === 'soon' ? 'bg-warning-high' : 'bg-background-mid',
+          )}
+        >
+          <div className="uppercase">
+            <Typography variant="label" size="M" color="text-content-on">
+              {
+                {
+                  live: 'live',
+                  soon: <LocalizedCountDown timestamp={tournament.start} />,
+                  next: <LocalizedDateRange start={tournament.start} end={tournament.end} />,
+                }[state]
+              }
+            </Typography>
+          </div>
+        </div>
+      )}
+      <div className="flex p-layout-04 justify-between">
+        <div className="flex flex-col gap-layout-01">
+          <div className="max-w-[230px]">
+            <Typography variant="label" size="L">
+              {tournament.name}
+            </Typography>
+          </div>
+          <div className="flex gap-layout-02 items-center">
+            <Image
+              src={tournament.flag}
+              width="0"
+              height="0"
+              sizes="100vw"
+              className="w-auto h-layout-03 rounded-sm shadow-md"
+              alt="tournament flag"
+              priority
+            />
+            <Typography variant="body" size="M" color="text-content-mid">
+              {tournament.cities.join('-')}, {tournament.country}
+            </Typography>
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-layout-01">
+          <Typography variant="label" size="L" color="text-content-mid">
+            {tournament.type}
+          </Typography>
+          <Typography variant="body" size="M" color="text-content-mid">
+            {tournament.surface}
+          </Typography>
+        </div>
       </div>
     </div>
   );

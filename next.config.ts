@@ -15,10 +15,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ['cache-manager'],
   experimental: {
     serverActions: {
-      allowedOrigins: ['*.app.github.dev'],
+      allowedOrigins: ['https://urban-broccoli-4gw9rj66w7r27j96-3000.app.github.dev/', 'localhost:3000'],
     },
   },
 };

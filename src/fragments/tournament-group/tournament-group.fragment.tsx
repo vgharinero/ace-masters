@@ -1,12 +1,16 @@
-import { Chip } from '@components/chip';
 import { TournamentCard } from '@components/tournament-card';
+import { Typography } from '@components/typography';
 import type { TournamentGroupProps } from './tournament-group.types';
 
-export const TournamentGroup = ({ chipProps, tournaments }: TournamentGroupProps) => (
-  <div className="flex flex-col gap-[12px]">
-    <Chip {...chipProps} />
+export const TournamentGroup = ({ label, tournaments, state }: TournamentGroupProps) => (
+  <div className="flex flex-col gap-layout-03 mb-layout-06" id={label}>
+    {label && (
+      <Typography variant="label" size="M">
+        {label}
+      </Typography>
+    )}
     {tournaments.map((tournament) => (
-      <TournamentCard key={JSON.stringify(tournament)} tournament={tournament} />
+      <TournamentCard key={tournament.id} tournament={tournament} state={state} />
     ))}
   </div>
 );

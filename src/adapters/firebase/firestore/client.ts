@@ -16,10 +16,9 @@ import {
   QueryConstraint,
   setDoc,
   updateDoc,
-  type UpdateData,
   type WithFieldValue,
 } from 'firebase/firestore';
-import type { Routes } from './types';
+import type { Route, RouteMapping, UpdateData } from './types';
 
 const log = buildClientLogger('Firebase.Firestore.Client');
 
@@ -32,33 +31,33 @@ const getFirestoreInstance = () => {
   return firestoreInstance;
 };
 
-export const get = async <K extends keyof Routes>(route: keyof Routes, id: string): Promise<Optional<Routes[K]>> => {
+export const get = async <R extends Route>(route: R, id: string): Promise<Optional<RouteMapping<R>>> => {
   log(`Getting ${route}/${id}`);
   const ref = doc(getFirestoreInstance(), route, id);
   const entityDoc = await getDoc(ref);
 
   if (entityDoc.exists()) {
     log('Got it!');
-    return entityDoc.data() as Routes[K];
+    return entityDoc.data() as RouteMapping<typeof route>;
   }
 
   log('It does not exist');
   return undefined;
 };
 
-export const getAll = async <K extends keyof Routes>(route: K): Promise<Routes[K][]> => {
+export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>[]> => {
   log(`Getting all in ${route}`);
 
   const ref = collection(getFirestoreInstance(), route);
   const querySnapshot = await getDocs(ref);
-  const docsArray: Routes[K][] = [];
-  querySnapshot.forEach((doc) => docsArray.push(doc.data() as Routes[K]));
+  const docsArray: RouteMapping<R>[] = [];
+  querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
   log(`Got ${docsArray.length} docs!`);
 
   return docsArray;
 };
 
-export const exists = async <K extends keyof Routes>(route: K, id: string): Promise<boolean> => {
+export const exists = async <R extends Route>(route: R, id: string): Promise<boolean> => {
   log(`Does ${route}/${id} exists?`);
 
   const ref = doc(getFirestoreInstance(), route, id);
@@ -68,7 +67,7 @@ export const exists = async <K extends keyof Routes>(route: K, id: string): Prom
   return docSnapshot.exists();
 };
 
-export const set = async <K extends keyof Routes>(route: K, id: string, data: Routes[K]): Promise<void> => {
+export const set = async <R extends Route>(route: R, id: string, data: RouteMapping<R>): Promise<void> => {
   log(`Set doc in ${route}/${id}`);
 
   const ref = doc(getFirestoreInstance(), route, id);
@@ -76,7 +75,7 @@ export const set = async <K extends keyof Routes>(route: K, id: string, data: Ro
   log(`Done!`);
 };
 
-export const add = async <K extends keyof Routes>(route: K, data: Routes[K]): Promise<string> => {
+export const add = async <R extends Route>(route: R, data: RouteMapping<R>): Promise<string> => {
   log(`Add new doc in ${route}`);
 
   const ref = collection(getFirestoreInstance(), route);
@@ -89,31 +88,31 @@ export const add = async <K extends keyof Routes>(route: K, data: Routes[K]): Pr
   return docRef.id;
 };
 
-export const update = async <K extends keyof Routes>(route: K, id: string, data: UpdateData<Routes[K]>) => {
+export const update = async <R extends Route>(route: R, id: string, data: UpdateData<RouteMapping<R>>) => {
   const ref = doc(getFirestoreInstance(), route, id);
-  await updateDoc(ref, data as WithFieldValue<Routes[K]>);
+  await updateDoc(ref, data as WithFieldValue<RouteMapping<R>>);
 };
 
-export const remove = async <K extends keyof Routes>(route: K, id: string): Promise<void> => {
+export const remove = async <R extends Route>(route: R, id: string): Promise<void> => {
   const ref = doc(getFirestoreInstance(), route, id);
   await deleteDoc(ref);
 };
 
-export const queryDocs = async <K extends keyof Routes>(route: K, constraints: QueryConstraint[]): Promise<Routes[K][]> => {
+export const queryDocs = async <R extends Route>(route: R, constraints: QueryConstraint[]): Promise<RouteMapping<R>[]> => {
   const ref = collection(getFirestoreInstance(), route);
   const q = query(ref, ...constraints);
   const querySnapshot = await getDocs(q);
-  const docsArray: Routes[K][] = [];
+  const docsArray: RouteMapping<R>[] = [];
 
   querySnapshot.forEach((doc) => {
-    docsArray.push(doc.data() as Routes[K]);
+    docsArray.push(doc.data() as RouteMapping<R>);
   });
 
   return docsArray;
 };
 
 // Client exclusive
-export const observe = <K extends keyof Routes>(route: K, id: string, callback: (data: Optional<Routes[K]>) => void) => {
+export const observe = <R extends Route>(route: R, id: string, callback: (data: Optional<RouteMapping<R>>) => void) => {
   log(`Observing ${route}/${id}`);
   const ref = doc(getFirestoreInstance(), route, id);
 
@@ -121,7 +120,7 @@ export const observe = <K extends keyof Routes>(route: K, id: string, callback: 
     ref,
     (docSnapshot) => {
       if (docSnapshot.exists()) {
-        callback(docSnapshot.data() as Routes[K]);
+        callback(docSnapshot.data() as RouteMapping<R>);
       } else {
         log('The observed doc does not exist', 'warn');
         callback(undefined);
@@ -139,15 +138,15 @@ export const observe = <K extends keyof Routes>(route: K, id: string, callback: 
   return unsubscribe;
 };
 
-export const observeCollection = <K extends keyof Routes>(route: K, callback: (data: Routes[K][]) => void) => {
+export const observeCollection = <R extends Route>(route: R, callback: (data: RouteMapping<R>[]) => void) => {
   const ref = collection(getFirestoreInstance(), route);
 
   const unsubscribe = onSnapshot(
     ref,
     (querySnapshot) => {
-      const docsArray: Routes[K][] = [];
+      const docsArray: RouteMapping<R>[] = [];
       querySnapshot.forEach((doc) => {
-        docsArray.push(doc.data() as Routes[K]);
+        docsArray.push(doc.data() as RouteMapping<R>);
       });
       callback(docsArray);
     },
