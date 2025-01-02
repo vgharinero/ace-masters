@@ -1,11 +1,15 @@
 import type { TextColor } from '@constants/colors';
-import { iconVariants } from './icon.variants';
+import { keys } from '@shared/object';
+import { z } from 'zod';
+import { buildIconVariant, ICON_SIZE_THICKNESSES_MAP } from './icon.constants';
 
-export type IconSize = 16 | 20 | 24 | 32 | 48;
-export type IconVariant = keyof ReturnType<typeof iconVariants>;
+export const IconVariantSchema = z.enum(keys(buildIconVariant()));
+
+export type IconVariant = z.infer<typeof IconVariantSchema>;
+export type IconSize = keyof typeof ICON_SIZE_THICKNESSES_MAP;
 
 export type IconProps = {
   variant: IconVariant;
   size?: IconSize;
-  fill?: TextColor | 'inherit';
+  fill?: TextColor;
 };

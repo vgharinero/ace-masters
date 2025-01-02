@@ -1,6 +1,6 @@
 'use client';
 
-import { registerUser } from '@actions/register-user';
+import { newUser } from '@actions/user';
 import { ROUTES } from '@constants/paths';
 import { getFirebaseClientApp } from '@firebase/client';
 import { buildClientLogger } from '@shared/logger';
@@ -80,12 +80,14 @@ export const loginWithProvider = async () => {
     const email = getStringOrUnknown(user.email);
     const avatar = user.photoURL ?? getSharedSource('tennis.png');
 
-    await registerUser({
-      id: user.uid,
-      fullname: name,
-      nickname: name,
-      email,
-      avatar,
+    await newUser({
+      user: {
+        id: user.uid,
+        fullname: name,
+        nickname: name,
+        email,
+        avatar,
+      },
     });
   }
 

@@ -11,7 +11,7 @@ const PrivateLayout = ({ children }: PropsWithChildren) => {
       <footer>
         <TabGroup
           tabs={[
-            { label: 'Inicio', icon: 'circle_check', href: PATHS.HOME },
+            { label: 'Inicio', icon: 'circle_check', href: PATHS.TOURNAMENTS },
             { label: 'Grupos', icon: 'menu', href: PATHS.GROUPS },
             { label: 'Perfil', icon: 'chevron_right', href: PATHS.PROFILE },
           ]}

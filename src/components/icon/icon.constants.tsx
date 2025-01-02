@@ -1,4 +1,14 @@
-export const iconVariants = (strokeWidth: string) => ({
+export const ICON_SIZE_THICKNESSES_MAP = {
+  '16': '1.2',
+  '20': '1.5',
+  '24': '1.5',
+  '32': '1.5',
+  '48': '2',
+};
+
+export const DEFAULT_ICON_SIZE = '20' satisfies keyof typeof ICON_SIZE_THICKNESSES_MAP;
+
+export const buildIconVariant = (strokeWidth: string = ICON_SIZE_THICKNESSES_MAP[DEFAULT_ICON_SIZE]) => ({
   chevron_down: <path d="M16 7L10 13L4 7" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />,
   chevron_left: <path d="M13 16L7 10L13 4" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />,
   chevron_right: <path d="M7 4L13 10L7 16" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />,

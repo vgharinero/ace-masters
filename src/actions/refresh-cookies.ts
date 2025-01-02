@@ -5,6 +5,7 @@ import { getTokens } from 'next-firebase-auth-edge';
 import { refreshServerCookies } from 'next-firebase-auth-edge/lib/next/cookies';
 import { cookies, headers } from 'next/headers';
 
+// @UNUSED
 export async function refreshCookies() {
   const tokens = await getTokens(await cookies(), authConfig);
 

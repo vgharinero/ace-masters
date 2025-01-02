@@ -22,7 +22,7 @@ import type { InputProps } from './input.types';
 //   </div>
 // );
 
-const getClasses = ({ error, disabled }: Partial<InputProps>) =>
+const getClasses = ({ error, disabled }: Partial<InputProps<any>>) =>
   clsx(
     'w-full',
     'bg-background-base',
@@ -37,7 +37,7 @@ const getClasses = ({ error, disabled }: Partial<InputProps>) =>
     'focus-visible:outline-none', // TODO: review
   );
 
-const getVariantIcon = ({ variant }: Partial<InputProps>): Optional<IconVariant> => {
+const getVariantIcon = ({ variant }: Partial<InputProps<any>>): Optional<IconVariant> => {
   switch (variant) {
     case 'select':
       return 'chevron_down';
@@ -48,7 +48,7 @@ const getVariantIcon = ({ variant }: Partial<InputProps>): Optional<IconVariant>
   }
 };
 
-const getInputContent = ({ name, placeholder, variant, error, disabled }: InputProps) => {
+const getInputContent = ({ register, name, placeholder, variant, error, disabled, required }: InputProps<S>) => {
   const classes = getClasses({ error, disabled });
 
   switch (variant) {
@@ -58,7 +58,14 @@ const getInputContent = ({ name, placeholder, variant, error, disabled }: InputP
       const icon = getVariantIcon({ variant });
       return (
         <>
-          <input name={name} className={clsx(classes, icon ? 'pr-layout-08' : 'pr-layout-03')} placeholder={placeholder} disabled={disabled} />
+          <input
+            {...register(name)}
+            name={name}
+            className={clsx(classes, icon ? 'pr-layout-08' : 'pr-layout-03')}
+            placeholder={placeholder}
+            disabled={disabled}
+            required={required}
+          />
           {icon && (
             <div className="absolute right-layout-03">
               <Icon variant={icon} fill={disabled ? 'text-content-low' : 'text-content-mid'} />
@@ -69,7 +76,7 @@ const getInputContent = ({ name, placeholder, variant, error, disabled }: InputP
     case 'select':
       return <Select />;
     case 'text-area':
-      return <TextArea name={name} classes={classes} />;
+      return <TextArea name={name} placeholder={placeholder} disabled={disabled} required={required} />;
   }
 };
 
@@ -77,7 +84,8 @@ const Select = () => {
   return <div>To be done</div>;
 };
 
-const TextArea = ({ name, classes }: { name: string; classes: string }) => {
+const TextArea = ({ name, placeholder, error, disabled, required }: InputProps) => {
+  const classes = getClasses({ error, disabled });
   const ref = useRef<HTMLTextAreaElement>(null);
 
   const handleInput = () => {
@@ -88,11 +96,11 @@ const TextArea = ({ name, classes }: { name: string; classes: string }) => {
     }
   };
 
-  return <textarea name={name} ref={ref} className={classes} onChange={handleInput} />;
+  return <textarea name={name} ref={ref} className={classes} onChange={handleInput} placeholder={placeholder} disabled={disabled} required={required} />;
 };
 
-export const Input = ({ name, placeholder, variant = 'text-field', label, helper, error, disabled }: InputProps) => {
-  const content = getInputContent({ name, placeholder, variant, error, disabled });
+export const Input = <S>({ register, name, placeholder, variant = 'text-field', label, helper, error, disabled, required }: InputProps<S>) => {
+  const content = getInputContent({ register, name, placeholder, variant, error, disabled, required });
   const color = disabled ? 'text-content-low' : 'text-content-mid';
 
   return (

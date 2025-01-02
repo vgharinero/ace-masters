@@ -1,12 +1,22 @@
 import { LocalizedCountDown, LocalizedDateRange } from '@components/localized-date';
 import { Typography } from '@components/typography';
+import { getTournamentEndYear, mapTournamentSurface, mapTournamentType, type Tournament } from '@firebase/firestore/dto';
 import { clsx } from 'clsx';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { TournamentCardProps } from './tournament-card.types';
 
-export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
-  return (
-    <div className="w-full rounded-m overflow-hidden bg-background-base">
+export const TournamentLocation = ({ country, flag, cities }: Pick<Tournament, "country" | "flag" | "cities">) => (
+  <div className="flex gap-layout-02 items-center">
+    <Image src={flag} width="0" height="0" sizes="100vw" className="w-auto h-layout-03 rounded-sm shadow-md" alt={`${country} flag`} priority />
+    <Typography variant="body" size="M" color="text-content-mid">
+      {cities.join('-')}, {country}
+    </Typography>
+  </div>
+);
+
+export const TournamentCard = ({ tournament, state }: TournamentCardProps) => (
+    <Link className="w-full rounded-m overflow-hidden bg-background-base" href={state !== 'next' ? `/tournaments/${getTournamentEndYear(tournament)}/${tournament.id}` : ''}>
       {state !== 'old' && (
         <div
           className={clsx(
@@ -38,30 +48,16 @@ export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
               {tournament.name}
             </Typography>
           </div>
-          <div className="flex gap-layout-02 items-center">
-            <Image
-              src={tournament.flag}
-              width="0"
-              height="0"
-              sizes="100vw"
-              className="w-auto h-layout-03 rounded-sm shadow-md"
-              alt="tournament flag"
-              priority
-            />
-            <Typography variant="body" size="M" color="text-content-mid">
-              {tournament.cities.join('-')}, {tournament.country}
-            </Typography>
-          </div>
+          <TournamentLocation country={tournament.country} flag={tournament.flag} cities={tournament.cities} />
         </div>
         <div className="flex flex-col items-end gap-layout-01">
           <Typography variant="label" size="L" color="text-content-mid">
-            {tournament.type}
+            {mapTournamentType(tournament.type)}
           </Typography>
           <Typography variant="body" size="M" color="text-content-mid">
-            {tournament.surface}
+            {mapTournamentSurface(tournament.surface)}
           </Typography>
         </div>
       </div>
-    </div>
+    </Link>
   );
-};

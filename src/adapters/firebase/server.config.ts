@@ -12,7 +12,7 @@ export const serverConfig = {
 
 export const authConfig = {
   apiKey: serverConfig.firebaseApiKey,
-  cookieName: 'AuthToken',
+  cookieName: '__session', // This needs to be "__session" to work inside Firebase Hosting
   cookieSignatureKeys: [process.env.COOKIE_SECRET_CURRENT!, process.env.COOKIE_SECRET_PREVIOUS!],
   cookieSerializeOptions: {
     path: '/',

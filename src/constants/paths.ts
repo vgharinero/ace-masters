@@ -1,6 +1,6 @@
 export const PATHS = {
-  HOME: '/',
   LOGIN: '/login',
+  TOURNAMENTS: '/tournaments',
   GROUPS: '/groups',
   PROFILE: '/profile',
 };

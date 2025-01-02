@@ -26,7 +26,7 @@ export const UserChip = ({}: UserChipProps) => {
   }
 
   return (
-    <div className="flex p-layout-00 items-center justify-between">
+    <div className="flex p-layout-00 items-center justify-between mb-layout-05">
       <div className="flex gap-layout-04">
         <Image src={user.avatar} width="48" height="48" className="rounded-full" alt="user profile picture" priority />
         <div className="flex flex-col justify-center">

@@ -48,7 +48,7 @@ export const set = async <R extends Route>(route: R, id: string, data: RouteMapp
   await ref.set(data);
 };
 
-export const add = async <R extends Route>(route: R, data: RouteMapping<R>): Promise<string> => {
+export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>, 'id'>): Promise<string> => {
   const ref = getFirestoreInstance().collection(route);
   const docRef = await ref.add(data);
 

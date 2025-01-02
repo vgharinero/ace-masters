@@ -1,5 +1,9 @@
+import { GroupsEmptyState } from './empty.state';
+
 const GroupsPage = () => {
-  return <div className="w-full h-full bg-black"></div>;
+
+
+  return <GroupsEmptyState />
 };
 
 export default GroupsPage;
