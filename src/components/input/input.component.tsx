@@ -3,8 +3,8 @@
 import { Icon, type IconVariant } from '@components/icon';
 import { Typography } from '@components/typography';
 import { clsx } from 'clsx';
-import { useRef } from 'react';
-import type { Schema } from 'zod';
+import type { Schema } from 'next-safe-action/adapters/types';
+import { useRef, type FC, type ReactElement } from 'react';
 import type { InputProps } from './input.types';
 
 const getClasses = ({ error, disabled }: Partial<InputProps<any>>) =>
@@ -46,7 +46,7 @@ const getInputContent = <S extends Schema>(props: InputProps<S>) => {
   }
 };
 
-const TextField = <S,>({ name, register, placeholder, variant, error, disabled, required }: InputProps<S>) => {
+const TextField = <S extends Schema>({ name, register, placeholder, variant, error, disabled, required }: InputProps<S>) => {
   const classes = getClasses({ error, disabled });
   const icon = getVariantIcon({ variant });
 
@@ -74,7 +74,7 @@ const Select = <S extends Schema>({}: InputProps<S>) => {
   return <div>To be done</div>;
 };
 
-const TextArea = <S,>({ name, placeholder, error, disabled, required }: InputProps<S>) => {
+const TextArea = <S extends Schema>({ name, placeholder, error, disabled, required }: InputProps<S>) => {
   const classes = getClasses({ error, disabled });
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -89,7 +89,7 @@ const TextArea = <S,>({ name, placeholder, error, disabled, required }: InputPro
   return <textarea name={name} ref={ref} className={classes} onChange={handleInput} placeholder={placeholder} disabled={disabled} required={required} />;
 };
 
-export const Input = <N extends string>({ register, name, placeholder, variant = 'text-field', label, helper, error, disabled, required }: InputProps<N>) => {
+export const Input = <S extends Schema>({ register, name, placeholder, variant = 'text-field', label, helper, error, disabled, required }: InputProps<S>): ReactElement<InputProps<S>> => {
   const content = getInputContent({ register, name, placeholder, variant, error, disabled, required });
   const color = disabled ? 'text-content-low' : 'text-content-mid';
 

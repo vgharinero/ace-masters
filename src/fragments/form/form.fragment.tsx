@@ -1,7 +1,9 @@
 'use client';
 
+import { newGroup, newGroupSchema } from '@actions/group';
+import { Input } from '@components/input';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useHookFormAction } from '@next-safe-action/adapter-react-hook-form/hooks';
-import { Children, createElement } from 'react';
 import type { Schema } from 'zod';
 import type { FormProps } from './form.types';
 
@@ -10,7 +12,7 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
   resolver,
   children,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
-  const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, resolver, {
+  const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(newGroup, zodResolver(newGroupSchema), {
     formProps: {
       mode: 'onChange',
     },
@@ -24,7 +26,8 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
 
   return (
     <form onSubmit={handleSubmitWithAction}>
-      {Children.map(children, (child) => {
+      <Input {...form.register("groupName")} name="" placeholder=""/>
+      {/* {Children.map(children, (child) => {
         return child.props.name
           ? createElement(child.type, {
               ...{
@@ -35,7 +38,7 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
               },
             })
           : child;
-      })}
+      })} */}
       {/* TODO: improve */}
       {form.formState.errors.root ? <p>{form.formState.errors.root.message}</p> : null}
     </form>

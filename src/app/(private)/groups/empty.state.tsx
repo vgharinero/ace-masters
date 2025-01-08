@@ -29,6 +29,8 @@ export const GroupsEmptyState = () => {
   const [isJoinGroupModalOpen, setIsJoinGroupModalOpen] = useState(false);
   const [isModalTransitioning, setIsModalTransitioning] = useState(false); // When to use this?
 
+  const x = <Input name="" placeholder="" />;
+
   return (
     <div className="flex flex-col h-full overflow-y-clip">
       <Header>Crea un grupo o únete a él</Header>
@@ -46,7 +48,14 @@ export const GroupsEmptyState = () => {
         <Form
           action={newGroup}
           resolver={zodResolver(newGroupSchema)}
-          children={Input({name: "groupName"})}
+          inputs={{ groupName: {name: 'groupName', placeholder: '' }}}
+          children={({ groupName }) => (
+            <>
+              <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
+                <Button width="fill" label="Continuar" type="submit" />
+              </footer>
+            </>
+          )}
         />
       </Modal>
       <Modal
