@@ -1,23 +1,11 @@
-
-
+import type { InputProps } from '@components/input';
+import type { Infer, Schema } from 'next-safe-action/adapters/types';
 import type { HookSafeActionFn } from 'next-safe-action/hooks';
-import type { ZodType, Schema } from 'zod';
+import type { ReactElement } from 'react';
+import type { Path, Resolver } from 'react-hook-form';
 
-export type FormProps<ServerError, S extends Schema | undefined, BAS extends readonly Schema[], CVE, CBAVE, Data> = {
+export type FormProps<ServerError, S extends Schema, BAS extends readonly Schema[], CVE, CBAVE, Data> = {
   action: HookSafeActionFn<ServerError, S, BAS, CVE, CBAVE, Data>;
-  schema: ZodType<S>;
-  children: JSX.Element[];
+  resolver: Resolver<Infer<S>>;
+  children: ReactElement<InputProps<Path<Infer<S>>>>;
 };
-
-// SafeActionFn<string, z.ZodObject<{
-//     groupName: z.ZodString;
-// }, "strip", z.ZodTypeAny, {
-//     groupName: string;
-// }, {
-//     groupName: string;
-// }>, readonly [], {
-//     _errors?: string[] | undefined;
-//     groupName?: {
-//         _errors?: string[] | undefined;
-//     } | undefined;
-// }, readonly [], void>

@@ -1,19 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
+'use client';
+
 import { useHookFormAction } from '@next-safe-action/adapter-react-hook-form/hooks';
 import { Children, createElement } from 'react';
 import type { Schema } from 'zod';
 import type { FormProps } from './form.types';
 
-export const Form = <ServerError, S extends Schema | undefined, BAS extends readonly Schema[], CVE, CBAVE, Data>({
+export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[], CVE, CBAVE, Data>({
   action,
-  schema,
+  resolver,
   children,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
-  const {
-    form,
-    handleSubmitWithAction,
-    resetFormAndAction,
-  } = useHookFormAction(action, zodResolver(schema), {
+  const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, resolver, {
     formProps: {
       mode: 'onChange',
     },

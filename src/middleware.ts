@@ -19,7 +19,7 @@ export const middleware = async (request: NextRequest) => {
     experimental_enableTokenRefreshOnExpiredKidHeader: authConfig.experimental_enableTokenRefreshOnExpiredKidHeader,
     handleValidToken: async ({}, headers) => {
       if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
-        return redirectToHome(request);
+        return redirectToHome(request, { path: PATHS.TOURNAMENTS });
       }
       return NextResponse.next({
         request: {

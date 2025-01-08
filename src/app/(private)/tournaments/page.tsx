@@ -5,8 +5,8 @@ import { TournamentGroup } from '@fragments/tournament-group';
 import { ScrollHandler } from './home.client';
 
 export default async function Home() {
-  const tournaments = [...(await getAll('tournaments/2024/tour')), ...(await getAll('tournaments/2025/tour'))];
-  const { old, live, soon, next } = Object.groupBy(tournaments, (t) => getTournamentState(t))
+  const tournaments = await getAll('tournaments/2025/tour');
+  const { old, live, soon, next } = Object.groupBy(tournaments, (t) => getTournamentState(t));
 
   return (
     <div className="flex flex-col h-full overflow-y-clip">

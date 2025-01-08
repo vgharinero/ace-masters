@@ -20,7 +20,7 @@ import {
 } from 'firebase/firestore';
 import type { Route, RouteMapping, UpdateData } from './types';
 
-const log = buildClientLogger('Firebase.Firestore.Client');
+const log = buildClientLogger('Firebase.Firestore');
 
 let firestoreInstance: Nullable<Firestore> = null;
 const getFirestoreInstance = () => {
@@ -47,10 +47,10 @@ export const get = async <R extends Route>(route: R, id: string): Promise<Option
 
 export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>[]> => {
   log(`Getting all in ${route}`);
-
   const ref = collection(getFirestoreInstance(), route);
   const querySnapshot = await getDocs(ref);
   const docsArray: RouteMapping<R>[] = [];
+
   querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
   log(`Got ${docsArray.length} docs!`);
 

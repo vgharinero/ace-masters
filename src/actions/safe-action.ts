@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { authConfig } from '@firebase/server.config';
 import { buildServerLogger } from '@shared/logger';
@@ -8,19 +8,14 @@ import { createSafeActionClient, DEFAULT_SERVER_ERROR_MESSAGE } from 'next-safe-
 import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
 
-export class ActionError extends Error {}
-
 const actionClient = createSafeActionClient({
   handleServerError: (e) => {
     console.error('Action error:', e.message);
-    if (e instanceof ActionError) {
-      return e.message;
-    }
 
     return DEFAULT_SERVER_ERROR_MESSAGE;
   },
-  defineMetadataSchema: () => z.object({ name: z.string() })
-}).use(async ({ next, clientInput, metadata }) => {;
+  defineMetadataSchema: () => z.object({ name: z.string() }),
+}).use(async ({ next, clientInput, metadata }) => {
   const log = buildServerLogger(`Actions.${metadata.name}`);
   const startTime = performance.now();
 

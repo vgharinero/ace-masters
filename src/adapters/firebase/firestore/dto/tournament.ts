@@ -1,4 +1,3 @@
-import moment from 'moment';
 import { z } from 'zod';
 
 /**
@@ -7,20 +6,39 @@ import { z } from 'zod';
  * ╰────────-─╯
  */
 /** */
-export const TournamentSurfaceSchema = z.enum(['Clay', 'Hard', 'Grass', ''])
-export const TournamentTypeSchema = z.enum(['250', '500', '1000', 'GS', 'OS', 'UC', 'DCR', 'WC', 'XXI', 'LVR'])
+export const TournamentSurfaceSchema = z.enum(['Clay', 'Hard', 'Grass']);
+export const TournamentTypeSchema = z.enum(['250', '500', '1000', 'GS', 'OS', 'UC', 'DCR', 'WC', 'XXI', 'LVR']);
 export const TournamentStateSchema = z.enum(['old', 'live', 'soon', 'next']);
+
+export const TournamentPlayerSchema = z.object({
+  id: z.string(),
+  code_name: z.string(),
+  draw_name: z.string(),
+  first_name: z.string(),
+  last_name: z.string(),
+  flag: z.string(),
+});
+
 export const TournamentSchema = z.object({
   id: z.string(),
   name: z.string(),
   country: z.string(),
   flag: z.string(),
   cities: z.array(z.string()),
-  surface: z.string(),
-  type: z.string(),
+  surface: TournamentSurfaceSchema,
+  type: TournamentTypeSchema,
   outdoor: z.boolean(),
   start: z.number().positive(),
   end: z.number().positive(),
+  season: z.number().positive(),
+  players: z.array(TournamentPlayerSchema).optional(),
+  results: z
+    .object({
+      winner: z.string(),
+      finalist: z.string(),
+      semifanilists: z.tuple([z.string(), z.string()]),
+    })
+    .optional(),
 });
 
 /**
@@ -29,18 +47,11 @@ export const TournamentSchema = z.object({
  * ╰────────╯
  */
 /** */
-export type TournamentSurface = z.infer<typeof TournamentSurfaceSchema>
-export type TournamentType = z.infer<typeof TournamentTypeSchema>
+export type TournamentSurface = z.infer<typeof TournamentSurfaceSchema>;
+export type TournamentType = z.infer<typeof TournamentTypeSchema>;
 export type TournamentState = z.infer<typeof TournamentStateSchema>;
+export type TournamentPlayer = z.infer<typeof TournamentPlayerSchema>;
 export type Tournament = z.infer<typeof TournamentSchema>;
-
-/**
- * ╭────────╮
- * | VALUES 🔠
- * ╰────────╯
- */
-/** */
-export const SOON_THRESHOLD = 7 * 24 * 3600;
 
 /**
  * ╭────────╮
@@ -53,7 +64,6 @@ export const mapTournamentSurface = (surface: TournamentSurface) =>
     Clay: 'CL',
     Hard: 'IH',
     Grass: 'GR',
-    '': 'UNK',
   })[surface];
 
 export const mapTournamentType = (type: TournamentType) =>
@@ -74,16 +84,10 @@ export const orderTournamentsByStart = (a: Tournament, b: Tournament) => a.start
 
 export const getTournamentState = (tournament: Tournament): TournamentState => {
   const date = new Date();
-
-  // TODO: remove - simulate fake now to test different tournament states
-  date.setFullYear(2025, 3, 4);
-
   const now = Math.floor(date.getTime() / 1000);
 
   if (tournament.end < now) return 'old';
   else if (tournament.start < now) return 'live';
-  else if (tournament.start - now < SOON_THRESHOLD) return 'soon';
+  else if (tournament.players) return 'soon';
   return 'next';
 };
-
-export const getTournamentEndYear = (tournament: Tournament) => moment.utc(tournament.end * 1000).year();

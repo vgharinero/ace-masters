@@ -1,12 +1,16 @@
+'use server';
+
 import { add, exists, update } from '@firebase/firestore/server';
 import { arrayUnion } from 'firebase/firestore';
 import { returnValidationErrors } from 'next-safe-action';
 import { z } from 'zod';
 import { authActionClient } from './safe-action';
 
+export const newGroupSchema = z.object({ groupName: z.string() });
+
 export const newGroup = authActionClient
   .metadata({ name: 'NewGroup' })
-  .schema(z.object({ groupName: z.string() }))
+  .schema(newGroupSchema)
   .action(async ({ parsedInput: { groupName }, ctx: { uid } }) => {
     const groupId = await add('groups', {
       name: groupName,
@@ -16,7 +20,7 @@ export const newGroup = authActionClient
     await update('users', uid, { groups: arrayUnion(groupId) });
   });
 
-const joinGroupSchema = z.object({ groupId: z.string() });
+export const joinGroupSchema = z.object({ groupId: z.string() });
 
 export const joinGroup = authActionClient
   .metadata({ name: 'JoinGroup' })
