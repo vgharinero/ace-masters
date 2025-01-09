@@ -1,0 +1,5 @@
+import { z } from 'zod';
+
+export const newGroupSchema = z.object({ groupName: z.string().min(3) });
+
+export const joinGroupSchema = z.object({ groupId: z.string() });

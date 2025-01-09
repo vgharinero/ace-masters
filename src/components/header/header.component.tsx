@@ -1,10 +1,19 @@
 import { Typography } from '@components/typography';
+import { DropdownMenu } from '@fragments/dropdown-menu';
 import type { HeaderProps } from './header.types';
 
-export const Header = ({ children }: HeaderProps) => (
-  <header className="mb-layout-04">
-    <Typography variant="title" size="S">
-      {children}
-    </Typography>
+export const Header = ({ title, subtitle, items }: HeaderProps) => (
+  <header className="flex w-full mb-layout-04 justify-between items-center">
+    <div className="flex flex-col gap-layout-01">
+      <Typography variant="title" size="S">
+        {title}
+      </Typography>
+      {subtitle && (
+        <Typography variant="body" size="M" color="text-content-mid">
+          {subtitle}
+        </Typography>
+      )}
+    </div>
+    {items && <DropdownMenu items={items} />}
   </header>
 );

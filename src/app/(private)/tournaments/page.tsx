@@ -4,13 +4,13 @@ import { getAll } from '@firebase/firestore/server';
 import { TournamentGroup } from '@fragments/tournament-group';
 import { ScrollHandler } from './home.client';
 
-export default async function Home() {
+const Home = async () => {
   const tournaments = await getAll('tournaments/2025/tour');
   const { old, live, soon, next } = Object.groupBy(tournaments, (t) => getTournamentState(t));
 
   return (
     <div className="flex flex-col h-full overflow-y-clip">
-      <Header>Torneos</Header>
+      <Header title="Torneos" />
       <div className="scrollbar-none overflow-y-auto">
         {old && <TournamentGroup tournaments={old} state="old" />}
         {live && <TournamentGroup label="LIVE" tournaments={live} state="live" />}
@@ -20,4 +20,6 @@ export default async function Home() {
       </div>
     </div>
   );
-}
+};
+
+export default Home;

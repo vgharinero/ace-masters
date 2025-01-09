@@ -37,7 +37,7 @@ export const Message = ({ content, user, reaction, onReaction }: MessageProps) =
     <div className="relative">
       <animated.div
         {...bind()}
-        style={{ ...props }}
+        style={props}
         className={clsx(
           'relative',
           'w-full',

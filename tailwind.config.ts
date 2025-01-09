@@ -12,10 +12,10 @@ export default {
   theme: {
     extend: {
       zIndex: {
-        loading: '100',
-        modal: '90',
-        'overlay-content': '70',
-        overlay: '60',
+        loading: '90',
+        dropdown: '80',
+        modal: '70',
+        backdrop: '60',
       },
       boxShadow: {
         focus: '0 0 0 4px rgb(var(--tokens-color-highlight-high))',

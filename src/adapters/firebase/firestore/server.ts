@@ -18,39 +18,43 @@ const getFirestoreInstance = () => {
   return firestoreInstance;
 };
 
-export const get = unstable_cache(
-  async <R extends Route>(route: R, id: string): Promise<Optional<RouteMapping<R>>> => {
-    log(`Getting ${route}/${id}`);
-    const ref = getFirestoreInstance().collection(route).doc(id);
-    const docSnapshot = await ref.get();
+export const get = async <R extends Route>(route: R, id: string) => {
+  return unstable_cache(
+    async (route: R, id: string) => {
+      log(`Getting ${route}/${id}`);
+      const ref = getFirestoreInstance().collection(route).doc(id);
+      const docSnapshot = await ref.get();
 
-    if (docSnapshot.exists) {
-      log('Got it!');
-      return docSnapshot.data() as RouteMapping<typeof route>;
-    }
+      if (docSnapshot.exists) {
+        log('Got it!');
+        return docSnapshot.data() as RouteMapping<typeof route>;
+      }
 
-    log('It does not exist');
-    return undefined;
-  },
-  ['firestore.get'],
-  { revalidate: 300 },
-);
+      log('It does not exist');
+      return undefined;
+    },
+    [],
+    { tags: [`firestore.get`, `${route}`, `${route}:${id}`], revalidate: 300 },
+  )(route, id);
+};
 
-export const getAll = unstable_cache(
-  async <R extends Route>(route: R): Promise<RouteMapping<R>[]> => {
-    log(`Getting all in ${route}`);
-    const ref = getFirestoreInstance().collection(route);
-    const querySnapshot = await ref.get();
-    const docsArray: RouteMapping<R>[] = [];
+export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>[]> => {
+  return unstable_cache(
+    async (route) => {
+      log(`Getting all in ${route}`);
+      const ref = getFirestoreInstance().collection(route);
+      const querySnapshot = await ref.get();
+      const docsArray: RouteMapping<R>[] = [];
 
-    querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
-    log(`Got ${docsArray.length} docs!`);
+      querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
+      log(`Got ${docsArray.length} docs!`);
 
-    return docsArray;
-  },
-  ['firestore.getAll'],
-  { revalidate: 300 },
-);
+      return docsArray;
+    },
+    [],
+    { tags: [`firestore.getAll`, `${route}`], revalidate: 300 },
+  )(route);
+};
 
 export const exists = async <R extends Route>(route: R, id: string): Promise<boolean> => {
   const ref = getFirestoreInstance().collection(route).doc(id);

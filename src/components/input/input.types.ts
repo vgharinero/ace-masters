@@ -10,15 +10,15 @@
 //   required?: boolean;
 // };
 
-import type { Infer, Schema } from "next-safe-action/adapters/types";
-import type { Path, UseFormRegister } from "react-hook-form";
+import type { Infer, Schema } from 'next-safe-action/adapters/types';
+import type { Path, UseFormRegister } from 'react-hook-form';
 
 export type InputVariant = Exclude<InputProps<any>['variant'], undefined>;
 
-type BaseInputProps<S extends Schema> = {
-  name: Path<Infer<S>>;
+type BaseInputProps<S> = {
+  name: Path<S extends Schema ? Infer<S> : any>;
   placeholder: string;
-  register?: UseFormRegister<Infer<S>>;
+  register?: UseFormRegister<S extends Schema ? Infer<S> : any>;
   label?: string;
   helper?: string;
   error?: boolean;
@@ -26,8 +26,5 @@ type BaseInputProps<S extends Schema> = {
   required?: boolean;
 };
 
-export type InputProps<S extends Schema> = (
-  | { variant: 'search'; label?: never }
-  | { variant?: 'text-field' | 'text-area' | 'select' | 'password'; label?: string }
-) &
+export type InputProps<S> = ({ variant: 'search'; label?: never } | { variant?: 'text-field' | 'text-area' | 'select' | 'password'; label?: string }) &
   BaseInputProps<S>;

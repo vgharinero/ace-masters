@@ -1,30 +1,52 @@
 'use client';
 
-import { Button } from '@components/button';
 import { Header } from '@components/header';
 import { Icon } from '@components/icon';
 import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 import ReactModal from 'react-modal';
 import type { ModalProps } from './modal.types';
+import type { Button } from '@components/button';
+import type { Typography } from '@components/typography';
 
-// const RegularModal = ({ isOpen, setIsClosing, handleOnClose, header, buttons, children }: RegularModalProps) => {
+// BIG TODO: Remove this component, make it a fragment, use custom logic as with the dropdown menu
+
+// const RegularModal = ({ isOpen, setIsTransitioning, handleOnClose, header, children }: ModalProps) => {
 //   const [opacity, setOpacity] = useState('opacity-0');
 
 //   const handleClose = () => {
-//     setIsClosing?.(true);
+//     setIsTransitioning?.(true);
 //     setOpacity('opacity-0');
-//     setTimeout(handleOnClose, 500);
+//     setTimeout(handleOnClose, 700);
 //   };
 
 //   useEffect(() => {
 //     if (isOpen) {
 //       setTimeout(() => {
-//         setIsClosing?.(false);
+//         setIsTransitioning?.(false);
 //         setOpacity('opacity-100');
 //       }, 0);
 //     }
 //   }, [isOpen]);
+
+//   const classes = clsx(
+//     'outline-0',
+//     'bg-background-base-alt',
+//     'h-full',
+//     'flex',
+//     'flex-col',
+//     'px-layout-04',
+//     'pt-layout-04',
+//     'fixed',
+//     'inset-x-0',
+//     'bottom-0',
+//     'z-modal',
+//     'transition-[transform]',
+//     'duration-700',
+//     translateY,
+//   );
+
+//   const overlayClasses = clsx('bg-background-overlay', 'transition-opacity', 'duration-700', 'fixed', 'inset-0', opacity);
 
 //   return (
 //     <ReactModal
@@ -112,11 +134,11 @@ const VerticalModal = ({ isOpen, setIsTransitioning, handleOnClose, header, show
       shouldCloseOnOverlayClick
     >
       <div className="flex items-center justify-between">
-        <Header>{header}</Header>
+        <Header title={header} />
         {/* TODO: Fuck improve the margin */}
         {showCloseIcon && (
           <div className="mb-layout-04" onClick={handleClose}>
-            <Icon variant="cross" size={24} />
+            <Icon variant="cross" size="24" />
           </div>
         )}
       </div>

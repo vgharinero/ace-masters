@@ -3,9 +3,9 @@
 import { Icon, type IconVariant } from '@components/icon';
 import { Typography } from '@components/typography';
 import { clsx } from 'clsx';
-import type { Schema } from 'next-safe-action/adapters/types';
-import { useRef, type FC, type ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import type { InputProps } from './input.types';
+import { register } from 'module';
 
 const getClasses = ({ error, disabled }: Partial<InputProps<any>>) =>
   clsx(
@@ -33,7 +33,7 @@ const getVariantIcon = ({ variant }: Partial<InputProps<any>>): Optional<IconVar
   }
 };
 
-const getInputContent = <S extends Schema>(props: InputProps<S>) => {
+const getInputContent = <S,>(props: InputProps<S>) => {
   switch (props.variant) {
     case 'text-field':
     case 'password':
@@ -46,7 +46,7 @@ const getInputContent = <S extends Schema>(props: InputProps<S>) => {
   }
 };
 
-const TextField = <S extends Schema>({ name, register, placeholder, variant, error, disabled, required }: InputProps<S>) => {
+const TextField = <S,>({ name, register, placeholder, variant, error, disabled, required }: InputProps<S>) => {
   const classes = getClasses({ error, disabled });
   const icon = getVariantIcon({ variant });
 
@@ -70,11 +70,11 @@ const TextField = <S extends Schema>({ name, register, placeholder, variant, err
   );
 };
 
-const Select = <S extends Schema>({}: InputProps<S>) => {
+const Select = <S,>({}: InputProps<S>) => {
   return <div>To be done</div>;
 };
 
-const TextArea = <S extends Schema>({ name, placeholder, error, disabled, required }: InputProps<S>) => {
+const TextArea = <S,>({ name, register, placeholder, error, disabled, required }: InputProps<S>) => {
   const classes = getClasses({ error, disabled });
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -86,10 +86,31 @@ const TextArea = <S extends Schema>({ name, placeholder, error, disabled, requir
     }
   };
 
-  return <textarea name={name} ref={ref} className={classes} onChange={handleInput} placeholder={placeholder} disabled={disabled} required={required} />;
+  return (
+    <textarea
+      {...register?.(name)}
+      name={name}
+      ref={ref}
+      className={classes}
+      onChange={handleInput}
+      placeholder={placeholder}
+      disabled={disabled}
+      required={required}
+    />
+  );
 };
 
-export const Input = <S extends Schema>({ register, name, placeholder, variant = 'text-field', label, helper, error, disabled, required }: InputProps<S>): ReactElement<InputProps<S>> => {
+export const Input = <S,>({
+  register,
+  name,
+  placeholder,
+  variant = 'text-field',
+  label,
+  helper,
+  error,
+  disabled,
+  required,
+}: InputProps<S>): ReactElement<InputProps<S>> => {
   const content = getInputContent({ register, name, placeholder, variant, error, disabled, required });
   const color = disabled ? 'text-content-low' : 'text-content-mid';
 

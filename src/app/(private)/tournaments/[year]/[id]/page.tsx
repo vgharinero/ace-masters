@@ -22,10 +22,7 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: string; id: 
   return (
     <div className="">
       <BackHeader defaultRoute="/" />
-      <Header>
-        {tournament.name}
-        <TournamentLocation {...tournament} />
-      </Header>
+      <Header title={tournament.name} subtitle={<TournamentLocation {...tournament} />} />
       {
         {
           old: (

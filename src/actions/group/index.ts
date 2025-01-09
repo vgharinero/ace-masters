@@ -1,12 +1,11 @@
 'use server';
 
+import { joinGroupSchema, newGroupSchema } from '@actions/group/schema';
 import { add, exists, update } from '@firebase/firestore/server';
-import { arrayUnion } from 'firebase/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 import { returnValidationErrors } from 'next-safe-action';
-import { z } from 'zod';
-import { authActionClient } from './safe-action';
-
-export const newGroupSchema = z.object({ groupName: z.string() });
+import { revalidateTag } from 'next/cache';
+import { authActionClient } from '../safe-action';
 
 export const newGroup = authActionClient
   .metadata({ name: 'NewGroup' })
@@ -15,12 +14,12 @@ export const newGroup = authActionClient
     const groupId = await add('groups', {
       name: groupName,
       owner: uid,
-      members: [uid],
+      members: { [uid]: 0 },
     });
-    await update('users', uid, { groups: arrayUnion(groupId) });
-  });
 
-export const joinGroupSchema = z.object({ groupId: z.string() });
+    await update('users', uid, { groups: FieldValue.arrayUnion(groupId) });
+    revalidateTag(`users:${uid}`);
+  });
 
 export const joinGroup = authActionClient
   .metadata({ name: 'JoinGroup' })
@@ -32,6 +31,10 @@ export const joinGroup = authActionClient
           _errors: ['Group ID does not exist'],
         },
       });
-    await update('groups', groupId, { members: arrayUnion(uid) });
-    await update('users', uid, { groups: arrayUnion(groupId) });
+
+    await update('groups', groupId, { [`members.${uid}`]: 0 });
+    revalidateTag(`groups:${groupId}`);
+
+    await update('users', uid, { groups: FieldValue.arrayUnion(groupId) });
+    revalidateTag(`users:${uid}`);
   });

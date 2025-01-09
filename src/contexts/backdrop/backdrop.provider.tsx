@@ -1,0 +1,41 @@
+'use client';
+
+import { BackdropContext } from '@contexts/backdrop/backdrop.context';
+import { clsx } from 'clsx';
+import { useState, type FC, type PropsWithChildren } from 'react';
+
+export const BackdropProvider: FC<PropsWithChildren> = ({ children }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const [onClickHandler, setOnClickHandler] = useState<(() => void) | undefined>();
+
+  const showBackdrop = (onClick?: () => void) => {
+    setOnClickHandler(() => onClick);
+    setIsVisible(true);
+  };
+
+  const hideBackdrop = () => {
+    setOnClickHandler(undefined);
+    setIsVisible(false);
+  };
+
+  return (
+    <BackdropContext.Provider value={{ showBackdrop, hideBackdrop }}>
+      {children}
+      <div
+        className={clsx(
+          'transition-all',
+          'fixed',
+          'inset-0',
+          'z-backdrop',
+          'bg-background-overlay',
+          !isVisible ? 'pointer-events-none' : 'pointer-events-auto',
+          isVisible ? 'opacity-100' : 'opacity-0',
+        )}
+        onClick={() => {
+          onClickHandler?.();
+          hideBackdrop();
+        }}
+      />
+    </BackdropContext.Provider>
+  );
+};

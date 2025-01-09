@@ -1,39 +1,27 @@
 'use client';
 
-import { newGroup, newGroupSchema } from '@actions/group';
+import { joinGroup, newGroup } from '@actions/group';
+import { joinGroupSchema, newGroupSchema } from '@actions/group/schema';
 import { Button } from '@components/button';
 import { Header } from '@components/header';
-import { Input } from '@components/input';
 import { Modal } from '@components/modal';
+import { useLoading } from '@contexts/loading';
 import { Form } from '@fragments/form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-
-type ModalContentProps = {
-  inputName: string;
-  placeholder: string;
-  buttonLabel: string;
-};
-
-// const ModalContent = ({ inputName, placeholder, buttonLabel }: ModalContentProps) => (
-//   <>
-//     <Input name={inputName} placeholder={placeholder} required />
-//     <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
-//       <Button width="fill" label={buttonLabel} type="submit" />
-//     </footer>
-//   </>
-// );
+import { useEffect, useState } from 'react';
 
 export const GroupsEmptyState = () => {
   const [isNewGroupModalOpen, setIsNewGroupModalOpen] = useState(false);
   const [isJoinGroupModalOpen, setIsJoinGroupModalOpen] = useState(false);
-  const [isModalTransitioning, setIsModalTransitioning] = useState(false); // When to use this?
+  const [_, setIsModalTransitioning] = useState(false); // When to use this?
+  const { showLoading } = useLoading();
 
-  const x = <Input name="" placeholder="" />;
+  useEffect(() => {
+    showLoading();
+  }, []);
 
   return (
-    <div className="flex flex-col h-full overflow-y-clip">
-      <Header>Crea un grupo o únete a él</Header>
+    <div className="flex flex-col w-full h-full overflow-y-clip">
+      <Header title="Crea un grupo o únete a él" />
       <div className="flex-grow flex flex-col gap-layout-02 justify-center items-center">
         <Button label="Crear mi grupo" onClick={() => setIsNewGroupModalOpen(true)} />
         <Button label="Unirme a un grupo" variant="secondary" onClick={() => setIsJoinGroupModalOpen(true)} />
@@ -47,10 +35,11 @@ export const GroupsEmptyState = () => {
       >
         <Form
           action={newGroup}
-          resolver={zodResolver(newGroupSchema)}
-          inputs={{ groupName: {name: 'groupName', placeholder: '' }}}
+          schema={newGroupSchema}
+          inputs={[{ name: 'groupName', placeholder: 'Escribe el nombre del grupo', required: true }]}
           children={({ groupName }) => (
             <>
+              {groupName}
               <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
                 <Button width="fill" label="Continuar" type="submit" />
               </footer>
@@ -65,9 +54,19 @@ export const GroupsEmptyState = () => {
         handleOnClose={() => setIsJoinGroupModalOpen(false)}
         showCloseIcon
       >
-        {/* <form onSubmit={submit(executeJoinGroup)}>
-          <ModalContent inputName="groupId" placeholder="Escribe el ID del grupo" buttonLabel="Unirme al grupo" />
-        </form> */}
+        <Form
+          action={joinGroup}
+          schema={joinGroupSchema}
+          inputs={[{ name: 'groupId', placeholder: 'Escribe el ID del grupo', required: true }]}
+          children={({ groupId }) => (
+            <>
+              {groupId}
+              <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
+                <Button width="fill" label="Unirme al grupo" type="submit" />
+              </footer>
+            </>
+          )}
+        />
       </Modal>
     </div>
   );

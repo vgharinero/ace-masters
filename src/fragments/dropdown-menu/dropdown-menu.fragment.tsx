@@ -1,32 +1,53 @@
+'use client';
+
+import { Button } from '@components/button';
 import { DropdownItem } from '@components/dropdown-item';
+import { useBackdrop } from '@contexts/backdrop';
 import { clsx } from 'clsx';
+import { useState } from 'react';
 import type { DropdownMenuProps } from './dropdown-menu.types';
 
-export const DropdownMenu = ({ items, isOpen, onClose, width }: DropdownMenuProps) => {
-  if (!isOpen) return null;
+export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
+  const { showBackdrop, hideBackdrop } = useBackdrop();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const handleShow = () => {
+    showBackdrop(() => {
+      setIsMenuOpen(false);
+      hideBackdrop();
+    });
+    setIsMenuOpen(true);
+  };
+
+  const handleHide = () => {
+    setIsMenuOpen(false);
+    hideBackdrop();
+  };
 
   return (
-    <div className="fixed left-0 right-0 z-10">
-      <div
-        className={clsx(
-          'absolute',
-          'right-layout-02',
-          'bg-background-base',
-          'flex',
-          'flex-col',
-          'rounded-m',
-          'py-layout-02',
-          'border-width-m',
-          'border-low',
-          'z-50',
-          width,
-        )}
-      >
-        {items.map((props) => (
-          <DropdownItem key={props.label} {...props} />
-        ))}
-      </div>
-      <div className="fixed top-0 bottom-0 left-0 right-0 backdrop-blur-sm" onClick={onClose} />
+    <div className="relative z-dropdown">
+      <Button variant="tertiary" icon="more" onClick={handleShow} />
+      {isMenuOpen && (
+        <div
+          className={clsx(
+            'absolute',
+            'right-0',
+            'bg-background-base',
+            'flex',
+            'flex-col',
+            'rounded-m',
+            'py-layout-02',
+            'border-width-m',
+            'border-low',
+            width || 'w-[180px]',
+          )}
+          onClick={handleHide}
+        >
+          {items.map((props) => (
+            <DropdownItem key={props.label} {...props} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

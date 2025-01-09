@@ -365,6 +365,10 @@ const fig2twPlugin = plugin(
           opacity: '0.30',
         },
       },
+      '.absolute-x-centered': {
+        left: '50%',
+        transform: 'translateX(-50%)',
+      },
     });
   },
   { theme: twConfig },
