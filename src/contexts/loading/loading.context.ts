@@ -7,7 +7,7 @@ export const LoadingContext = createContext<Optional<LoadingContextValue>>(undef
 export const useLoading = (): LoadingContextValue => {
   const context = useContext(LoadingContext);
   if (!context) {
-    throw new Error('useBackdrop must be used within a BackdropProvider');
+    throw new Error('useLoading must be used within a LoadingProvider');
   }
   return context;
 };

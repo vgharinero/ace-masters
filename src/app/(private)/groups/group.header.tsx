@@ -1,15 +1,24 @@
 'use client';
 
+import { removeGroup } from '@actions/group';
 import { Header } from '@components/header';
+import { InviteMorePeopleCard } from './group.invite-card';
 
-export const GroupHeader = ({ name, members }: { name: string; members: number }) => (
+export const GroupHeader = ({ groupId, name, members, isAdmin }: { groupId: string; name: string; members: number; isAdmin: boolean }) => (
   <Header
     title={name}
     subtitle={`${members} miembro${members > 1 ? 's' : ''}`}
-    items={[
-      { label: 'Editar grupo', onClick: () => console.log('editar') },
-      { label: 'Invitar amigos', onClick: () => 'invitar' },
-      { label: 'Eliminar grupo', onClick: () => 'eliminar', color: 'text-danger-high' },
-    ]}
+    items={
+      isAdmin
+        ? [
+            // { label: 'Editar grupo', onClick: () => console.log('editar') },
+            {
+              label: 'Invitar amigos',
+              withModal: { position: 'center', content: (hideModal) => <InviteMorePeopleCard groupId={groupId} onClose={hideModal} /> },
+            },
+            { label: 'Eliminar grupo', onClick: () => removeGroup({ groupId }), color: 'text-danger-high' },
+          ]
+        : undefined
+    }
   />
 );

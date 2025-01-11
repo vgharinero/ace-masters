@@ -8,11 +8,10 @@ import type { SlidesProps } from './slides.types';
 
 export const Slides = ({ slides }: SlidesProps) => {
   const [index, setIndex] = useState(0);
-  const [containerWidth, setContainerWidth] = useState(0); 
+  const [containerWidth, setContainerWidth] = useState(0);
   const indexRef = useRef(index);
   const containerRef = useRef<HTMLDivElement>(null);
-  const slideMargin = 40; 
-
+  const slideMargin = 40;
 
   useEffect(() => {
     const updateWidth = () => {

@@ -1,9 +1,9 @@
 import { Typography } from '@components/typography';
 import { animated, useSpring } from '@react-spring/web';
 import { useGesture } from '@use-gesture/react';
+import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 import type { MessageProps } from './message.types';
-import { clsx } from 'clsx';
 
 export const Message = ({ content, user, reaction, onReaction }: MessageProps) => {
   const [isOpen, setIsOpen] = useState(false);

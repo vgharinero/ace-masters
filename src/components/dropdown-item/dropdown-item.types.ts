@@ -1,10 +1,20 @@
 import type { IconVariant } from '@components/icon';
 import type { TextColor } from '@constants/colors';
+import type { WithModalProps } from '@fragments/modal';
 
-export type DropdownItemProps = {
+type DropdownItemBaseProps = {
   label: string;
-  onClick: () => void;
   color?: TextColor;
   icon?: IconVariant;
   chevron?: boolean;
 };
+
+export type DropdownItemProps =
+  | ({
+      withModal: WithModalProps;
+      onClick?: never;
+    } & DropdownItemBaseProps)
+  | ({
+      withModal?: never;
+      onClick: () => void;
+    } & DropdownItemBaseProps);

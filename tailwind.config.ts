@@ -20,6 +20,16 @@ export default {
       boxShadow: {
         focus: '0 0 0 4px rgb(var(--tokens-color-highlight-high))',
       },
+      animation: {
+        'step-rotate': 'stepRotate 2s ease-in-out infinite',
+      },
+      keyframes: {
+        stepRotate: {
+          '0%': { transform: 'rotate(0deg)', 'transform-origin': 'center' },
+          '50%': { transform: 'rotate(90deg)', 'transform-origin': 'center' },
+          '100%': { transform: 'rotate(360deg)', 'transform-origin': 'center' },
+        },
+      },
     },
   },
   plugins: [fig2tw, tw_scrollbar],

@@ -1,4 +1,3 @@
-
 export type BackHeaderProps = {
-    defaultRoute: string;
+  defaultRoute: string;
 };

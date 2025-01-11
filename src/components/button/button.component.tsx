@@ -73,3 +73,9 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
     </button>
   );
 };
+
+export const SubmitButton = ({ label }: { label: string }) => (
+  <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
+    <Button width="fill" label={label} type="submit" />
+  </footer>
+);

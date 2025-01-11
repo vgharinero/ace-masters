@@ -38,6 +38,36 @@ export const get = async <R extends Route>(route: R, id: string) => {
   )(route, id);
 };
 
+export const select = async <R extends Route, K extends Extract<keyof RouteMapping<R>, string>>(
+  route: R,
+  id: string,
+  fields: K[],
+): Promise<Optional<{ [Key in K]: RouteMapping<R>[Key] }>> => {
+  return unstable_cache(
+    async (route: R, id: string, fields: K[]) => {
+      log(`Selecting ${fields.join(', ')} from ${route}/${id}`);
+      const ref = getFirestoreInstance().collection(route).where('id', '==', id);
+      const docSnapshot = await ref.select(...fields).get();
+
+      if (!docSnapshot.empty) {
+        log('Got it!');
+        return fields.reduce(
+          (acc, field) => {
+            acc[field] = docSnapshot.docs[0].get(field);
+            return acc;
+          },
+          {} as { [Key in K]: RouteMapping<R>[Key] },
+        );
+      }
+
+      log('It does not exist');
+      return undefined;
+    },
+    [],
+    { tags: [`firestore.select`, `${route}`, `${route}:${id}`, ...fields.map((field) => `${route}:${id}:${String(field)}`)], revalidate: 300 },
+  )(route, id, fields);
+};
+
 export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>[]> => {
   return unstable_cache(
     async (route) => {
@@ -54,6 +84,37 @@ export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>
     [],
     { tags: [`firestore.getAll`, `${route}`], revalidate: 300 },
   )(route);
+};
+
+export const selectAll = async <R extends Route, K extends Extract<keyof RouteMapping<R>, string>>(
+  route: R,
+  fields: K[],
+): Promise<Optional<{ [Key in K]: RouteMapping<R>[Key] }[]>> => {
+  return unstable_cache(
+    async (route: R, fields: K[]) => {
+      log(`Selecting ${fields.join(', ')} from all documents in ${route}`);
+      const ref = getFirestoreInstance().collection(route);
+      const querySnapshot = await ref.select(...fields).get();
+
+      if (!querySnapshot.empty) {
+        log('Got it!');
+        return querySnapshot.docs.map((doc) =>
+          fields.reduce(
+            (acc, field) => {
+              acc[field] = doc.get(field);
+              return acc;
+            },
+            {} as { [Key in K]: RouteMapping<R>[Key] },
+          ),
+        );
+      }
+
+      log('No documents found');
+      return undefined;
+    },
+    [],
+    { tags: [`firestore.selectAll`, `${route}`, ...fields.map((field) => `${route}:${field}`)], revalidate: 300 },
+  )(route, fields);
 };
 
 export const exists = async <R extends Route>(route: R, id: string): Promise<boolean> => {

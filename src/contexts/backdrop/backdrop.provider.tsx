@@ -23,7 +23,8 @@ export const BackdropProvider: FC<PropsWithChildren> = ({ children }) => {
       {children}
       <div
         className={clsx(
-          'transition-all',
+          'transition-opacity',
+          'duration-300',
           'fixed',
           'inset-0',
           'z-backdrop',

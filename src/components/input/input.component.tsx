@@ -5,9 +5,8 @@ import { Typography } from '@components/typography';
 import { clsx } from 'clsx';
 import { useRef, type ReactElement } from 'react';
 import type { InputProps } from './input.types';
-import { register } from 'module';
 
-const getClasses = ({ error, disabled }: Partial<InputProps<any>>) =>
+const getClasses = ({ error, disabled }: Partial<InputProps<never>>) =>
   clsx(
     'w-full',
     'bg-background-base',
@@ -22,7 +21,7 @@ const getClasses = ({ error, disabled }: Partial<InputProps<any>>) =>
     'focus-visible:outline-none', // TODO: review
   );
 
-const getVariantIcon = ({ variant }: Partial<InputProps<any>>): Optional<IconVariant> => {
+const getVariantIcon = ({ variant }: Partial<InputProps<never>>): Optional<IconVariant> => {
   switch (variant) {
     case 'select':
       return 'chevron_down';

@@ -7,5 +7,5 @@ export type FormProps<ServerError, S extends Schema, BAS extends readonly Schema
   action: HookSafeActionFn<ServerError, S, BAS, CVE, CBAVE, Data>;
   schema: S;
   inputs: InputProps<S>[];
-  children: (inputs: Record<keyof Infer<S>, ReactElement>) => ReactElement;
+  render: (inputs: Record<keyof Infer<S>, ReactElement>) => ReactElement;
 };

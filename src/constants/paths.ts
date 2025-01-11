@@ -5,7 +5,7 @@ export const PATHS = {
   PROFILE: '/profile',
 };
 
-export const PUBLIC_PATHS = ['/', PATHS.LOGIN];
+export const PUBLIC_PATHS = [PATHS.LOGIN, '/test'];
 
 export const ROUTES = {
   LOGIN: '/api/login',

@@ -13,7 +13,7 @@ export const BackHeader = ({ defaultRoute }: BackHeaderProps) => {
     } else {
       router.push(defaultRoute);
     }
-  }
+  };
 
   return (
     <header className="flex gap-layout-00 mb-layout-04" onClick={handleBack}>

@@ -1,6 +1,6 @@
-import type { Message } from '@firebase/firestore/types';
+import type { Messages } from '@firebase/firestore/dto';
 
 export type MessageProps = {
   reactionable?: boolean;
   onReaction: (reaction: string) => void;
-} & Message;
+} & Messages[number];

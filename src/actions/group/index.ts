@@ -1,7 +1,7 @@
 'use server';
 
-import { joinGroupSchema, newGroupSchema } from '@actions/group/schema';
-import { add, exists, update } from '@firebase/firestore/server';
+import { joinGroupSchema, newGroupSchema, removeGroupSchema } from '@actions/group/schema';
+import { add, exists, remove, update } from '@firebase/firestore/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { returnValidationErrors } from 'next-safe-action';
 import { revalidateTag } from 'next/cache';
@@ -36,5 +36,22 @@ export const joinGroup = authActionClient
     revalidateTag(`groups:${groupId}`);
 
     await update('users', uid, { groups: FieldValue.arrayUnion(groupId) });
+    revalidateTag(`users:${uid}`);
+  });
+
+export const removeGroup = authActionClient
+  .metadata({ name: 'RemoveGroup' })
+  .schema(removeGroupSchema)
+  .action(async ({ parsedInput: { groupId }, ctx: { uid } }) => {
+    if (!(await exists('groups', groupId)))
+      returnValidationErrors(removeGroupSchema, {
+        groupId: {
+          _errors: ['Group ID does not exist'],
+        },
+      });
+
+    await remove('groups', groupId);
+
+    await update('users', uid, { groups: FieldValue.arrayRemove(groupId) });
     revalidateTag(`users:${uid}`);
   });

@@ -365,6 +365,10 @@ const fig2twPlugin = plugin(
           opacity: '0.30',
         },
       },
+      '.absolute-y-centered': {
+        top: '50%',
+        transform: 'translateY(-50%)',
+      },
       '.absolute-x-centered': {
         left: '50%',
         transform: 'translateX(-50%)',

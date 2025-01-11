@@ -24,8 +24,8 @@ export const LocalizedDate = ({ timestamp, format }: LocalizedDateProps) => {
   const [localizedDate, setLocalizedDate] = useState('');
 
   useEffect(() => {
-    const dateObject = localized(timestamp, format);
-    setLocalizedDate(dateObject);
+    const dateStr = localized(timestamp, format);
+    setLocalizedDate(dateStr);
   }, [timestamp, format]);
 
   return <>{localizedDate}</>;
@@ -35,8 +35,6 @@ const localizedTimeLeft = (timestamp: number) => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const date = new Date();
-  date.setFullYear(2025, 3, 4); // fake
-
   const padWithZero = (num: number) => (num < 10 ? `0${num}` : num);
 
   const endTime = moment
@@ -54,11 +52,12 @@ const localizedTimeLeft = (timestamp: number) => {
 };
 
 export const LocalizedCountDown = ({ timestamp }: LocalizedCountDownProps) => {
-  const [localizedDate, setLocalizedDate] = useState(() => localizedTimeLeft(timestamp));
+  const [localizedDate, setLocalizedDate] = useState('--:--:--');
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setLocalizedDate(localizedTimeLeft(timestamp));
+      const dateStr = localizedTimeLeft(timestamp);
+      setLocalizedDate(dateStr);
     }, 1000);
 
     return () => clearInterval(interval);
@@ -102,8 +101,8 @@ export const LocalizedDateRange = ({ start, end }: LocalizedDateRangeProps) => {
   const [localizedDate, setLocalizedDate] = useState('');
 
   useEffect(() => {
-    const dateObject = localizedRange(start, end);
-    setLocalizedDate(dateObject);
+    const dateStr = localizedRange(start, end);
+    setLocalizedDate(dateStr);
   }, [start, end]);
 
   return <>{localizedDate}</>;

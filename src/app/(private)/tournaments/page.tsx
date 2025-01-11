@@ -5,6 +5,7 @@ import { TournamentGroup } from '@fragments/tournament-group';
 import { ScrollHandler } from './home.client';
 
 const Home = async () => {
+  // TODO: improve using select all (players may be too big, increase payload size)
   const tournaments = await getAll('tournaments/2025/tour');
   const { old, live, soon, next } = Object.groupBy(tournaments, (t) => getTournamentState(t));
 

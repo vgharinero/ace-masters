@@ -82,12 +82,12 @@ export const mapTournamentType = (type: TournamentType) =>
 
 export const orderTournamentsByStart = (a: Tournament, b: Tournament) => a.start - b.start;
 
-export const getTournamentState = (tournament: Tournament): TournamentState => {
+export const getTournamentState = ({ end, start, players }: Pick<Tournament, 'end' | 'start' | 'players'>): TournamentState => {
   const date = new Date();
   const now = Math.floor(date.getTime() / 1000);
 
-  if (tournament.end < now) return 'old';
-  else if (tournament.start < now) return 'live';
-  else if (tournament.players) return 'soon';
+  if (end < now) return 'old';
+  else if (start < now) return 'live';
+  else if (players) return 'soon';
   return 'next';
 };

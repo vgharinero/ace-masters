@@ -1,11 +1,13 @@
 'use client';
 
+import { Header } from '@components/header';
 import { Input } from '@components/input';
+import { useLoading } from '@contexts/loading';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useHookFormAction } from '@next-safe-action/adapter-react-hook-form/hooks';
 import type { Infer } from 'next-safe-action/adapters/types';
 import { useRouter } from 'next/navigation';
-import { type ReactElement } from 'react';
+import { type PropsWithChildren, type ReactElement } from 'react';
 import type { Schema } from 'zod';
 import type { FormProps } from './form.types';
 
@@ -13,13 +15,18 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
   action,
   schema,
   inputs,
-  children,
+  render: children,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
   const router = useRouter();
+  const { showLoading, hideLoading } = useLoading();
+
   const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, zodResolver(schema), {
     actionProps: {
       onExecute: () => {
-
+        showLoading();
+      },
+      onSettled: () => {
+        hideLoading();
       },
       onSuccess: () => {
         resetFormAndAction();
@@ -51,3 +58,13 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
     </form>
   );
 };
+
+// TODO: makes sense here? Maybe modal?
+export const FormWrapper = ({ title, children }: PropsWithChildren<{ title: string }>) => (
+  <div className="w-dvw h-dvh bg-background-base-alt">
+    <div className="flex flex-col px-layout-04 pt-layout-04">
+      <Header title={title} />
+      {children}
+    </div>
+  </div>
+);

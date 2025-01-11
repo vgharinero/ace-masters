@@ -13,12 +13,12 @@
 import type { Infer, Schema } from 'next-safe-action/adapters/types';
 import type { Path, UseFormRegister } from 'react-hook-form';
 
-export type InputVariant = Exclude<InputProps<any>['variant'], undefined>;
+export type InputVariant = Exclude<InputProps<never>['variant'], undefined>;
 
 type BaseInputProps<S> = {
-  name: Path<S extends Schema ? Infer<S> : any>;
+  name: Path<S extends Schema ? Infer<S> : never>;
   placeholder: string;
-  register?: UseFormRegister<S extends Schema ? Infer<S> : any>;
+  register?: UseFormRegister<S extends Schema ? Infer<S> : never>;
   label?: string;
   helper?: string;
   error?: boolean;

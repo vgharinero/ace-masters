@@ -1,5 +1,4 @@
-import type { TournamentState } from '@components/tournament-card';
-import type { Tournament } from '@firebase/firestore/types';
+import type { Tournament, TournamentState } from '@firebase/firestore/dto';
 
 export type TournamentGroupProps = {
   label?: string;

@@ -8,8 +8,8 @@ import type { TabProps } from './tab.types';
 
 export const Tab = ({ label, icon, href }: TabProps) => {
   const pathname = usePathname();
-  const active = pathname === href;
-  const color = `${active ? 'text-highlight-high' : 'text-content-mid'}` as const;
+  const active = pathname.includes(href);
+  const color = `${active ? 'text-highlight-high' : 'text-content-mid'}` as const; // TODO: use clsx
 
   return (
     <Link href={href} className={`flex flex-col justify-center items-center flex-1 ${color}`}>
