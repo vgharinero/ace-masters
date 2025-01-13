@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const RootLayout = async ({ children }: PropsWithChildren<object>) => (
   <html lang="en">
     <head />
-    <body id="root" className={`${manrope.className} antialiased`}>
+    <body id="root" className={`${manrope.className} antialiased overflow-hidden`}>
       <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
         <LoadingProvider>
           <BackdropProvider>{children}</BackdropProvider>

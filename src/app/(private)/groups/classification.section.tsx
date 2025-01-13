@@ -1,6 +1,6 @@
 import { Typography } from '@components/typography';
 import { entries, keys } from '@shared/object';
-import Link from 'next/link';
+import { Link } from '@components/link';
 import { InviteMorePeopleCard } from './group.invite-card';
 import { PATHS } from '@constants/paths';
 

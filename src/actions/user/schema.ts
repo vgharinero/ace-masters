@@ -1,3 +1,9 @@
+import { UserSchema } from '@firebase/firestore/dto';
 import { z } from 'zod';
 
+export const newUserSchema = z.object({ user: UserSchema });
+
 export const updateNicknameSchema = z.object({ nickname: z.string() });
+
+export const publishMessageSchema = z.object({ content: z.string() });
+export const bindPublishMessageSchema = [z.string(), z.string()];

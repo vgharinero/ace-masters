@@ -1,2 +1,2 @@
-export * from './message.component';
+export * from './old-message.component';
 export * from './message.types';

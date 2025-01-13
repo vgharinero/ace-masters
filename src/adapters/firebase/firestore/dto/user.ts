@@ -7,14 +7,11 @@ export const EmblemSchema = z.object({
   icon: IconVariantSchema,
 });
 
-export const MessagesSchema = z.record(
-  z.number(),
-  z.object({
-    content: z.string(),
-    user: z.string(),
-    reaction: z.string().optional(),
-  }),
-);
+export const MessageSchema = z.object({
+  uid: z.string(),
+  content: z.string(),
+  reaction: z.string().optional(),
+});
 
 export const UserSchema = z.object({
   id: z.string(),
@@ -24,9 +21,9 @@ export const UserSchema = z.object({
   avatar: z.string(),
   groups: z.array(z.string()).optional(),
   emblems: z.array(EmblemSchema).optional(),
-  messages: MessagesSchema.optional(),
+  messages: z.record(z.number(), z.array(MessageSchema)).optional(),
 });
 
 export type Emblem = z.infer<typeof EmblemSchema>;
-export type Messages = z.infer<typeof MessagesSchema>;
+export type Message = z.infer<typeof MessageSchema>;
 export type FirestoreUser = z.infer<typeof UserSchema>;

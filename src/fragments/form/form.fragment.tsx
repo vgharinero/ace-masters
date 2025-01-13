@@ -22,6 +22,9 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
 
   const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, zodResolver(schema), {
     actionProps: {
+      onError: (err) => {
+        console.log(err);
+      },
       onExecute: () => {
         showLoading();
       },

@@ -24,8 +24,8 @@ const actionClient = createSafeActionClient({
 
   const endTime = performance.now();
 
-  log(`Result -> ${result}`);
-  log(`Client input -> ${clientInput}`);
+  log(`Result -> ${JSON.stringify(result)}`);
+  log(`Client input -> ${JSON.stringify(clientInput)}`);
   log(`Action execution took ${endTime - startTime}ms`);
 
   // And then return the result of the awaited action.
@@ -43,3 +43,35 @@ export const authActionClient = actionClient.use(async ({ next }) => {
   // Call the next middleware
   return next({ ctx: { uid: serverUser.uid } });
 });
+
+const rateLimiter = (limit: number, windowMs: number) => {
+  const requestCounts = new Map<string, { count: number; timestamp: number }>();
+
+  return (uid: string): boolean => {
+    const now = Date.now();
+    const record = requestCounts.get(uid);
+
+    if (record) {
+      // Reset count if window has passed
+      if (now - record.timestamp > windowMs) {
+        requestCounts.set(uid, { count: 1, timestamp: now });
+        return true;
+      }
+
+      // Increment count if within window
+      if (record.count < limit) {
+        record.count += 1;
+        return true;
+      }
+
+      // Deny if limit exceeded
+      return false;
+    }
+
+    // First request for user
+    requestCounts.set(uid, { count: 1, timestamp: now });
+    return true;
+  };
+};
+
+export const limiter = rateLimiter(1, 60 * 1000);

@@ -11,5 +11,5 @@ export type IconSize = keyof typeof ICON_SIZE_THICKNESSES_MAP;
 export type IconProps = {
   variant: IconVariant;
   size?: IconSize;
-  fill?: TextColor;
+  fill?: TextColor | 'inherit';
 };

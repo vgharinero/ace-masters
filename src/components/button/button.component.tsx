@@ -54,7 +54,7 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
     'w-[100%]',
     'h-[100%]',
     'py-layout-04',
-    icon && !label ? 'px-layout-02' : 'px-layout-06',
+    icon && !label ? 'px-layout-03' : 'px-layout-06',
   );
 
   const contentColor = getButtonContentColor({ variant, disabled, danger });

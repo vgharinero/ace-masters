@@ -1,12 +1,12 @@
-'use client';
+import type { Message } from '@firebase/firestore/dto';
+import { MessageGroup } from '@fragments/message-group';
+import { entries } from '@shared/object';
+import { PublishMessageForm } from './profile.forms';
 
-import type { Messages } from '@firebase/firestore/dto';
-import { keys } from '@shared/object';
+export const WallSection = ({ owner, viewer, messagesByDate }: { owner: string; viewer: string; messagesByDate: Optional<Record<number, Message[]>> }) => {
+  const otherUserProfile = owner !== viewer;
 
-export const WallSection = ({ owner, user, messages }: { owner: string; user: string; messages: Optional<Messages> }) => {
-  const otherUserProfile = owner !== user;
-
-  if (!messages) {
+  if (!messagesByDate) {
     return (
       <div>
         {otherUserProfile ? 'Aún no tiene' : 'No tienes'} ningún mensaje en {otherUserProfile ? 'su' : 'tu'} muro
@@ -14,7 +14,18 @@ export const WallSection = ({ owner, user, messages }: { owner: string; user: st
     );
   }
 
-  return <div>Tienes {keys(messages).length} mensajes</div>;
+  return (
+    <div className="flex flex-col gap-layout-06">
+      {entries(messagesByDate).map(([timestamp, messages]) => (
+        <MessageGroup key={timestamp} viewer={viewer} timestamp={timestamp} messages={messages} />
+      ))}
+      {otherUserProfile && (
+        <footer className="absolute inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">
+          <PublishMessageForm user={owner} />
+        </footer>
+      )}
+    </div>
+  );
   // <div className="flex flex-col gap-layout-06">
   //   {entries(user.messages).map(([timestamp, messages]) => {
   //     const date = new Date(timestamp * 1000);

@@ -1,9 +1,9 @@
+import { Link } from '@components/link';
 import { LocalizedCountDown, LocalizedDateRange } from '@components/localized-date';
 import { Typography } from '@components/typography';
 import { mapTournamentSurface, mapTournamentType, type Tournament } from '@firebase/firestore/dto';
 import { clsx } from 'clsx';
 import Image from 'next/image';
-import Link from 'next/link';
 import type { TournamentCardProps } from './tournament-card.types';
 
 export const TournamentLocation = ({ country, flag, cities }: Pick<Tournament, 'country' | 'flag' | 'cities'>) => (
