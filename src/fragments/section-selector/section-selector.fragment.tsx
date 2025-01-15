@@ -2,6 +2,7 @@
 
 import { SectionTab } from '@components/section-tab';
 import { Tag } from '@components/tag';
+import { Typography } from '@components/typography';
 import { useMemo, useState } from 'react';
 import type { SectionSelectorHeaderProps, SectionSelectorProps } from './section-selector.types';
 
@@ -27,7 +28,9 @@ const TagsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => 
   <div className="flex gap-layout-02">
     {labels.map((label, i) => (
       <Tag key={label} selected={index === i} onSelected={() => setIndex(i)}>
-        {label}
+        <Typography variant="label" size="S">
+          {label}
+        </Typography>
       </Tag>
     ))}
   </div>

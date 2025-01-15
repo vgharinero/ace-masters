@@ -1,16 +1,16 @@
+import { freezeResults } from '@actions/user';
 import { Typography } from '@components/typography';
-import { Vote } from '@components/vote';
-import { select, set, update } from '@firebase/firestore/server';
+import { Vote, VoteWithResult } from '@components/vote';
+import { getDecodedToken } from '@firebase/auth/server';
+import { get, select } from '@firebase/firestore/server';
 import type { VotesProps } from './votes.types';
 
-export const Votes = async ({ tid, year, uid, votes }: VotesProps) => {
-  if (!votes) {
-    votes = {
-      winner: {},
-      finalist: {},
-      semifinalists: [{}, {}],
-    };
-  }
+export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
+  const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
+    winner: {},
+    finalist: {},
+    semifinalists: [{}, {}],
+  };
 
   if (!votes.winner.actual) {
     const tournament = await select(`tournaments/${year}/tour`, tid, ['results']);
@@ -19,11 +19,7 @@ export const Votes = async ({ tid, year, uid, votes }: VotesProps) => {
       votes.finalist.actual = tournament.results.finalist;
       votes.semifinalists[0].actual = tournament.results.semifinalists[0];
       votes.semifinalists[1].actual = tournament.results.semifinalists[1];
-      if (!votes.winner.draw_name) {
-        await set(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
-      } else {
-        await update(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
-      }
+      await freezeResults({ tid, year, votes });
     }
   }
 
@@ -35,8 +31,40 @@ export const Votes = async ({ tid, year, uid, votes }: VotesProps) => {
         <Typography variant="label" size="L">
           {user?.nickname}
         </Typography>
+        (
         <Typography variant="label" size="L">
           0 puntos
+        </Typography>
+        )
+      </div>
+      <VoteWithResult header="Ganador" vote={[votes.winner]} />
+      <VoteWithResult header="Finalista" vote={[votes.finalist]} />
+      <VoteWithResult header="Semifinalistas" vote={votes.semifinalists} />
+    </div>
+  );
+};
+
+export const Votes = async ({ tid, year, uid }: VotesProps) => {
+  const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
+    winner: {},
+    finalist: {},
+    semifinalists: [{}, {}],
+  };
+
+  let name;
+  const { uid: userUid } = await getDecodedToken();
+  if (uid === userUid) {
+    name = 'Mis votaciones';
+  } else {
+    const user = await select('users', uid, ['nickname']);
+    name = user?.nickname;
+  }
+
+  return (
+    <div className="flex flex-col gap-layout-03 bg-background-base rounded-m border-width-m border-low p-layout-04">
+      <div className="flex justify-between">
+        <Typography variant="label" size="L">
+          {name}
         </Typography>
       </div>
       <Vote header="Ganador" vote={[votes.winner]} />

@@ -8,4 +8,4 @@ export type BaseTagProps = PropsWithChildren<{
 
 export type ButtonTagProps = { selected: boolean; onSelected: () => void };
 
-export type TagProps = PropsWithChildren<{ feedback: TagFeedback } | ButtonTagProps>;
+export type TagProps = PropsWithChildren<{ feedback?: TagFeedback } | ButtonTagProps>;

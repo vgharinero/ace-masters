@@ -15,49 +15,53 @@ export const TournamentLocation = ({ country, flag, cities }: Pick<Tournament, '
   </div>
 );
 
-export const TournamentCard = ({ tournament, state }: TournamentCardProps) => (
-  <Link className="w-full rounded-m overflow-hidden bg-background-base" href={state !== 'next' ? `/tournaments/${tournament.season}/${tournament.id}` : ''}>
-    {state !== 'old' && (
-      <div
-        className={clsx(
-          'w-full',
-          'flex',
-          'justify-center',
-          'items-center',
-          'py-layout-01',
-          state === 'live' ? 'bg-success-high' : state === 'soon' ? 'bg-warning-high' : 'bg-background-mid',
-        )}
-      >
-        <div className="uppercase">
-          <Typography variant="label" size="M" color="text-content-on">
-            {
+export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
+  const card = (
+    <div className="w-full rounded-m overflow-hidden bg-background-base border-width-m border-low">
+      {state !== 'old' && (
+        <div
+          className={clsx(
+            'w-full',
+            'flex',
+            'justify-center',
+            'items-center',
+            'py-layout-01',
+            state === 'live' ? 'bg-success-high' : state === 'soon' ? 'bg-warning-high' : 'bg-background-mid',
+          )}
+        >
+          <div className="uppercase">
+            <Typography variant="label" size="M" color="text-content-on">
               {
-                live: 'live',
-                soon: <LocalizedCountDown timestamp={tournament.start} />,
-                next: <LocalizedDateRange start={tournament.start} end={tournament.end} />,
-              }[state]
-            }
+                {
+                  live: 'live',
+                  soon: <LocalizedCountDown timestamp={tournament.start} />,
+                  next: <LocalizedDateRange start={tournament.start} end={tournament.end} />,
+                }[state]
+              }
+            </Typography>
+          </div>
+        </div>
+      )}
+      <div className="flex p-layout-04 justify-between">
+        <div className="flex flex-col gap-layout-01">
+          <div className="max-w-[230px]">
+            <Typography variant="label" size="L">
+              {tournament.name}
+            </Typography>
+          </div>
+          <TournamentLocation {...tournament} />
+        </div>
+        <div className="flex flex-col items-end gap-layout-01">
+          <Typography variant="label" size="L" color="text-content-mid">
+            {mapTournamentType(tournament.type)}
+          </Typography>
+          <Typography variant="body" size="M" color="text-content-mid">
+            {mapTournamentSurface(tournament.surface)}
           </Typography>
         </div>
-      </div>
-    )}
-    <div className="flex p-layout-04 justify-between">
-      <div className="flex flex-col gap-layout-01">
-        <div className="max-w-[230px]">
-          <Typography variant="label" size="L">
-            {tournament.name}
-          </Typography>
-        </div>
-        <TournamentLocation {...tournament} />
-      </div>
-      <div className="flex flex-col items-end gap-layout-01">
-        <Typography variant="label" size="L" color="text-content-mid">
-          {mapTournamentType(tournament.type)}
-        </Typography>
-        <Typography variant="body" size="M" color="text-content-mid">
-          {mapTournamentSurface(tournament.surface)}
-        </Typography>
       </div>
     </div>
-  </Link>
-);
+  );
+
+  return state !== 'next' ? <Link href={`/tournaments/${tournament.season}/${tournament.id}`}>{card}</Link> : card;
+};

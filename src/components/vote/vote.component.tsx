@@ -1,7 +1,7 @@
 import { Typography } from '@components/typography';
 import type { VoteProps } from './vote.types';
 
-export const Vote = async ({ header, vote }: VoteProps) => (
+export const VoteWithResult = async ({ header, vote }: VoteProps) => (
   <div className="flex flex-col p-layout-04 bg-background-base rounded-m gap-layout-02 border-width-m border-low">
     <Typography variant="label" size="L">
       {header}
@@ -14,7 +14,7 @@ export const Vote = async ({ header, vote }: VoteProps) => (
         </Typography>
       ))}
     </div>
-    <div className="flex flex-col p-layout-02 bg-background-base-alt">
+    <div className="flex flex-col p-layout-02 bg-background-base-alt rounded-s">
       <Typography>Predicción</Typography>
       {vote.map((v) => (
         <Typography key={v.actual}>{v.nickname || v.draw_name}</Typography>
@@ -22,3 +22,12 @@ export const Vote = async ({ header, vote }: VoteProps) => (
     </div>
   </div>
 );
+
+export const Vote = async ({ header, vote }: VoteProps) => {
+  return (
+    <div>
+      {header}
+      {JSON.stringify(vote)}
+    </div>
+  );
+};

@@ -2,7 +2,7 @@ import { BackHeader } from '@components/back-header';
 import { Typography } from '@components/typography';
 import { PATHS } from '@constants/paths';
 import { getDecodedToken } from '@firebase/auth/server';
-import { get } from '@firebase/firestore/server';
+import { select } from '@firebase/firestore/server';
 import { SectionSelector } from '@fragments/section-selector';
 import { AchievementsSection } from './achievements.section';
 import { ProfileMenu } from './profile.menu';
@@ -15,7 +15,7 @@ const ProfilePage = async ({ uid }: { uid: string }) => {
   const otherUserProfile = uid !== undefined && uid != decodedUid;
   uid ??= decodedUid;
 
-  const user = await get('users', uid);
+  const user = await select('users', uid, ['avatar', 'fullname', 'nickname']);
   if (!user) return null;
 
   return (

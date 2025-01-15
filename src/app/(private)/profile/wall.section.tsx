@@ -1,3 +1,4 @@
+import { Typography } from '@components/typography';
 import { getLast } from '@firebase/firestore/server';
 import { MessageGroup } from '@fragments/message-group';
 import { entries } from '@shared/object';
@@ -10,9 +11,9 @@ export const WallSection = async ({ owner, nickname, viewer }: { owner: string; 
 
   if (messages.length === 0 || !messagesByDate) {
     return (
-      <div>
+      <Typography>
         {otherUserProfile ? 'Aún no tiene' : 'No tienes'} ningún mensaje en {otherUserProfile ? 'su' : 'tu'} muro
-      </div>
+      </Typography>
     );
   }
 

@@ -1,20 +1,17 @@
+import { getDecodedToken } from '@firebase/auth/server';
 import { get, select } from '@firebase/firestore/server';
-import { authConfig } from '@firebase/server.config';
 import { SectionSelector } from '@fragments/section-selector';
 import { Slides } from '@fragments/slides';
 import { entries, keys } from '@shared/object';
 import { getStringOrUnknown } from '@shared/string';
-import { getTokens } from 'next-firebase-auth-edge';
-import { cookies, headers } from 'next/headers';
 import { AchievementsSection } from './achievements.section';
 import { ClassificationSection } from './classification.section';
 import { GroupsEmptyState } from './group.empty-state';
 import { GroupHeader } from './group.header';
-import { getDecodedToken } from '@firebase/auth/server';
 
 const GroupsPage = async () => {
   const { uid } = await getDecodedToken();
-  const user = await get('users', uid);
+  const user = await select('users', uid, ['nickname', 'groups']);
   if (!user?.groups) {
     return <GroupsEmptyState />;
   }

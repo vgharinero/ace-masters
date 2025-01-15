@@ -1,7 +1,7 @@
 import type { BackgroundColor, TextColor } from '@constants/colors';
 import { clsx } from 'clsx';
-import type { ButtonTagProps, TagFeedback, TagProps } from './tag.types';
 import type { PropsWithChildren } from 'react';
+import type { ButtonTagProps, TagFeedback, TagProps } from './tag.types';
 
 export const getFeedbackBackgroundColor = (feedback: TagFeedback): BackgroundColor =>
   (
@@ -46,6 +46,7 @@ export const Tag = ({ children, ...props }: TagProps) => {
     return <ButtonTag {...props}>{children}</ButtonTag>;
   }
 
-  const classes = clsx(getFeedbackBackgroundColor(props.feedback), getFeedbackTextColor(props.feedback), getBaseClasses());
+  const feedback = props.feedback ?? 'neutral';
+  const classes = clsx(getFeedbackBackgroundColor(feedback), getFeedbackTextColor(feedback), getBaseClasses());
   return <div className={classes}>{children}</div>;
 };

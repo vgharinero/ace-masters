@@ -144,7 +144,9 @@ export const exists = async <R extends Route>(route: R, id: string): Promise<boo
 export const set = async <R extends Route>(route: R, id: string, data: RouteMapping<R>): Promise<void> => {
   log(`Setting ${route}/${id}`);
   const ref = getFirestoreInstance().collection(route).doc(id);
+
   await ref.set(data);
+  log(`Set ${route}/${id}!`);
 };
 
 export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>, 'id'>): Promise<string> => {
@@ -153,6 +155,7 @@ export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>,
   const docRef = await ref.add(data);
 
   await docRef.update({ id: docRef.id });
+  log(`Added new doc in ${route} with id=${docRef.id}`);
 
   return docRef.id;
 };
@@ -160,28 +163,15 @@ export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>,
 export const update = async <R extends Route>(route: R, id: string, data: UpdateData<RouteMapping<R>>) => {
   log(`Updating ${route}/${id}`);
   const ref = getFirestoreInstance().collection(route).doc(id);
+
   await ref.update(data);
+  log(`Updated ${route}/${id}!`);
 };
 
 export const remove = async <R extends Route>(route: R, id: string): Promise<void> => {
+  log(`Removing ${route}/${id}`);
   const ref = getFirestoreInstance().collection(route).doc(id);
+
   await ref.delete();
-};
-
-export const queryDocs = async <R extends Route>(
-  route: R,
-  field: string,
-  operator: FirebaseFirestore.WhereFilterOp,
-  value: unknown,
-): Promise<RouteMapping<R>[]> => {
-  const ref = getFirestoreInstance().collection(route);
-  const query = ref.where(field, operator, value);
-  const querySnapshot = await query.get();
-  const docsArray: RouteMapping<R>[] = [];
-
-  querySnapshot.forEach((doc) => {
-    docsArray.push(doc.data() as RouteMapping<R>);
-  });
-
-  return docsArray;
+  log(`Removed ${route}/${id}!`);
 };

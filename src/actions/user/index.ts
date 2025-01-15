@@ -4,7 +4,7 @@ import { authActionClient, limiter } from '@actions/safe-action';
 import { add, exists, set, update } from '@firebase/firestore/server';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema } from './schema';
+import { freezeResultsSchema, newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema } from './schema';
 
 export const newUser = authActionClient
   .metadata({ name: 'NewUser' })
@@ -21,7 +21,7 @@ export const updateNickname = authActionClient
   .schema(updateNicknameSchema)
   .action(async ({ parsedInput: { nickname }, ctx: { uid } }) => {
     await update('users', uid, { nickname });
-    revalidateTag(`users:${uid}`);
+    revalidateTag(`users:${uid}:nickname`);
   });
 
 export const publishMessage = authActionClient
@@ -54,4 +54,17 @@ export const reactMessage = authActionClient
 
     await update(`users/${uid}/messages`, messageId, { reaction });
     revalidateTag(`users/${uid}/messages`);
+  });
+
+export const freezeResults = authActionClient
+  .metadata({ name: 'FreezeResults' })
+  .schema(freezeResultsSchema)
+  .action(async ({ parsedInput: { tid, year, votes }, ctx: { uid } }) => {
+    if (!votes.winner.draw_name) {
+      await set(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
+    } else {
+      await update(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
+    }
+
+    revalidateTag(`users/${uid}/votes/${year}/tour:${tid}`);
   });

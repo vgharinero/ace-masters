@@ -1,5 +1,5 @@
 import { LocalizedDate } from '@components/localized-date';
-import { Message } from '@components/message/message.component';
+import { Message } from '@components/message';
 import { Tag } from '@components/tag';
 import type { MessageGroupProps } from './message-group.types';
 
