@@ -6,4 +6,6 @@ export type BaseTagProps = PropsWithChildren<{
   feedback?: TagFeedback;
 }>;
 
-export type TagProps = ({ selectable?: never } & BaseTagProps) | ({ selectable: true; feedback: never } & BaseTagProps);
+export type ButtonTagProps = { selected: boolean; onSelected: () => void };
+
+export type TagProps = PropsWithChildren<{ feedback: TagFeedback } | ButtonTagProps>;

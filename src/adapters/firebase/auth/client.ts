@@ -73,6 +73,14 @@ export const loginWithProvider = async () => {
   const now = new Date().getUTCMinutes();
   const creation = new Date(user.metadata.creationTime ?? '').getUTCMinutes();
 
+  log('Fetching login route');
+  await fetch(ROUTES.LOGIN, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
   // 1 minute check
   if (now - creation < 1) {
     log('New user');
@@ -90,14 +98,6 @@ export const loginWithProvider = async () => {
       },
     });
   }
-
-  log('Fetching login route');
-  await fetch(ROUTES.LOGIN, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
 };
 
 export const loginWithCustomToken = async (serverCustomToken: string) => {

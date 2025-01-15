@@ -26,7 +26,7 @@ export const ProfileMenu = () => {
         {
           label: 'Cambiar apodo',
           withModal: {
-            position: 'top',
+            position: ['top-0'],
             animated: 'bottom_top',
             closeIcon: true,
             content: (

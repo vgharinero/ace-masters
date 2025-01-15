@@ -11,7 +11,7 @@ export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
     <div className="relative">
       <WithModal
         portal={false}
-        position="right"
+        position={['right-0']}
         content={(hideModal) => (
           <div
             className={clsx('flex', 'flex-col', 'py-layout-02', 'bg-background-base', 'border-width-m', 'border-low', 'rounded-m', width || 'w-[180px]')}

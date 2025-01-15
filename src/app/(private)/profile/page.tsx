@@ -1,11 +1,9 @@
 import { BackHeader } from '@components/back-header';
 import { Typography } from '@components/typography';
 import { PATHS } from '@constants/paths';
+import { getDecodedToken } from '@firebase/auth/server';
 import { get } from '@firebase/firestore/server';
-import { authConfig } from '@firebase/server.config';
 import { SectionSelector } from '@fragments/section-selector';
-import { getTokens } from 'next-firebase-auth-edge';
-import { cookies, headers } from 'next/headers';
 import { AchievementsSection } from './achievements.section';
 import { ProfileMenu } from './profile.menu';
 import { VotesSections } from './votes.section';
@@ -13,21 +11,12 @@ import { WallSection } from './wall.section';
 
 const ProfilePage = async ({ uid }: { uid: string }) => {
   // TODO: review if it is secure
-  const tokens = await getTokens(await cookies(), { ...authConfig, headers: await headers() });
-  if (!tokens) {
-    return null;
-  }
-
-  const {
-    decodedToken: { uid: decodedUid },
-  } = tokens;
+  const { uid: decodedUid } = await getDecodedToken();
   const otherUserProfile = uid !== undefined && uid != decodedUid;
   uid ??= decodedUid;
 
   const user = await get('users', uid);
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
     <div className="flex flex-col h-full overflow-y-clip">
@@ -48,7 +37,7 @@ const ProfilePage = async ({ uid }: { uid: string }) => {
       </div>
       <SectionSelector
         sections={[
-          { label: 'Muro', content: <WallSection owner={uid} viewer={decodedUid} messagesByDate={user.messages} /> },
+          { label: 'Muro', content: <WallSection owner={uid} nickname={user.nickname} viewer={decodedUid} /> },
           { label: 'Logros', content: <AchievementsSection /> },
           { label: 'Votaciones', content: <VotesSections /> },
         ]}

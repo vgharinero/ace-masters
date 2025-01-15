@@ -1,16 +1,17 @@
 import { Typography } from '@components/typography';
 import { select } from '@firebase/firestore/server';
 import { clsx } from 'clsx';
+import { EmojiSelector } from './message.emoji';
 import type { MessageProps } from './message.types';
 
-export const Message = async ({ message: { content, uid }, own }: MessageProps) => {
+export const Message = async ({ message: { id, uid, content, reaction }, own, interactable }: MessageProps) => {
   const user = await select('users', uid, ['nickname']);
-
-  return (
+  const renderedMessage = (
     <div
       className={clsx(
         'flex',
         'justify-between',
+        'gap-layout-04',
         'w-[280px]',
         'max-w-full',
         'px-layout-04',
@@ -32,9 +33,13 @@ export const Message = async ({ message: { content, uid }, own }: MessageProps) 
           {content}
         </Typography>
       </span>
-      {/* <Typography variant="title" size="M">
-        {reaction}
-      </Typography> */}
+      <div className="flex justify-center items-center w-layout-06">
+        <Typography variant="title" size="M">
+          {reaction}
+        </Typography>
+      </div>
     </div>
   );
+
+  return <div className="relative">{interactable ? <EmojiSelector messageId={id}>{renderedMessage}</EmojiSelector> : renderedMessage}</div>;
 };

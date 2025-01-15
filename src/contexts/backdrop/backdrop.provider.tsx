@@ -6,9 +6,11 @@ import { useState, type FC, type PropsWithChildren } from 'react';
 
 export const BackdropProvider: FC<PropsWithChildren> = ({ children }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [onClickHandler, setOnClickHandler] = useState<(() => void) | undefined>();
 
-  const showBackdrop = (onClick?: () => void) => {
+  const showBackdrop = (isOverlayVisible: boolean, onClick?: () => void) => {
+    setIsOverlayVisible(isOverlayVisible);
     setOnClickHandler(() => onClick);
     setIsVisible(true);
   };
@@ -28,7 +30,7 @@ export const BackdropProvider: FC<PropsWithChildren> = ({ children }) => {
           'fixed',
           'inset-0',
           'z-backdrop',
-          'bg-background-overlay',
+          isOverlayVisible && 'bg-background-overlay',
           !isVisible ? 'pointer-events-none' : 'pointer-events-auto',
           isVisible ? 'opacity-100' : 'opacity-0',
         )}

@@ -1,28 +1,51 @@
 'use client';
 
 import { SectionTab } from '@components/section-tab';
-import type { SectionSelectorProps } from '@fragments/section-selector/section-selector.types';
+import { Tag } from '@components/tag';
 import { useMemo, useState } from 'react';
+import type { SectionSelectorHeaderProps, SectionSelectorProps } from './section-selector.types';
 
-export const SectionSelector = ({ sections }: SectionSelectorProps) => {
+const TabsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => (
+  <div className="relative flex -mx-layout-04 border-b-width-m text-content-mid">
+    {labels.map((label, i) => (
+      <SectionTab key={label} label={label} selected={index === i} onSelected={() => setIndex(i)} />
+    ))}
+    <div
+      style={{
+        width: `${((1 / labels.length) * 100).toFixed(2)}%`,
+        bottom: 'calc(var(--tokens-border-width-m) - var(--tokens-layout-size-00))',
+        translate: `${100 * index}%`,
+      }}
+      className="transition-all absolute h-layout-00 bg-highlight-high"
+    />
+  </div>
+);
+
+// SectionTab receives active property, where Tag decides by its own if is selected or not
+// TODO: join behaviours
+const TagsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => (
+  <div className="flex gap-layout-02">
+    {labels.map((label, i) => (
+      <Tag key={label} selected={index === i} onSelected={() => setIndex(i)}>
+        {label}
+      </Tag>
+    ))}
+  </div>
+);
+
+export const SectionSelector = ({ header = 'tabs', sections }: SectionSelectorProps) => {
   const [index, setIndex] = useState(0);
+  const labels = sections.map((section) => section.label);
   const memoizedContent = useMemo(() => sections[index].content, [index, sections]);
 
   return (
     <div className="flex-grow overflow-y-clip flex flex-col">
-      <div className="relative flex -mx-layout-04 border-b-width-m text-content-mid">
-        {sections.map(({ label }, i) => (
-          <SectionTab key={label} label={label} selected={index === i} onSelected={() => setIndex(i)} />
-        ))}
-        <div
-          style={{
-            width: `${((1 / sections.length) * 100).toFixed(2)}%`,
-            bottom: 'calc(var(--tokens-border-width-m) - var(--tokens-layout-size-00))',
-            translate: `${100 * index}%`,
-          }}
-          className="transition-all absolute h-layout-00 bg-highlight-high"
-        />
-      </div>
+      {
+        {
+          tabs: <TabsHeader index={index} setIndex={setIndex} labels={labels} />,
+          tags: <TagsHeader index={index} setIndex={setIndex} labels={labels} />,
+        }[header]
+      }
       <section className="-mx-layout-04 px-layout-04 py-layout-06 overflow-y-auto scrollbar-none">{memoizedContent}</section>
     </div>
   );

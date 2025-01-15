@@ -7,7 +7,7 @@ import { cloneElement, useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { WithModalProps } from './modal.types';
 
-export const WithModal = ({ position, animated, portal = true, content, children, closeIcon }: WithModalProps) => {
+export const WithModal = ({ position, animated, portal = true, isBackdropVisible = true, content, children, closeIcon }: WithModalProps) => {
   const { showBackdrop, hideBackdrop } = useBackdrop();
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +22,7 @@ export const WithModal = ({ position, animated, portal = true, content, children
   };
 
   const openModal = () => {
-    showBackdrop(() => {
+    showBackdrop(isBackdropVisible, () => {
       hideModal();
     });
     setIsOpen(true);
@@ -35,13 +35,7 @@ export const WithModal = ({ position, animated, portal = true, content, children
     isOpen ? 'duration-700' : 'duration-500',
     !isOpen ? 'pointer-events-none' : 'pointer-events-auto',
     isOpen ? 'opacity-100' : 'opacity-0',
-    {
-      center: 'absolute-y-centered absolute-x-centered',
-      left: 'left-0',
-      right: 'right-0',
-      top: 'top-0',
-      bottom: 'bottom-0',
-    }[position],
+    position,
     animated &&
       (isOpen
         ? {

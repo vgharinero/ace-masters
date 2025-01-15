@@ -26,7 +26,7 @@ export const get = async <R extends Route>(route: R, id: string) => {
       const docSnapshot = await ref.get();
 
       if (docSnapshot.exists) {
-        log('Got it!');
+        log(`Got ${route}/${id}!`);
         return docSnapshot.data() as RouteMapping<typeof route>;
       }
 
@@ -50,7 +50,7 @@ export const select = async <R extends Route, K extends Extract<keyof RouteMappi
       const docSnapshot = await ref.select(...fields).get();
 
       if (!docSnapshot.empty) {
-        log('Got it!');
+        log(`Got ${fields.join(', ')} from ${route}/${id}!`);
         return fields.reduce(
           (acc, field) => {
             acc[field] = docSnapshot.docs[0].get(field);
@@ -77,13 +77,31 @@ export const getAll = async <R extends Route>(route: R): Promise<RouteMapping<R>
       const docsArray: RouteMapping<R>[] = [];
 
       querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
-      log(`Got ${docsArray.length} docs!`);
+      log(`Got ${docsArray.length} docs in ${route}!`);
 
       return docsArray;
     },
     [],
     { tags: [`firestore.getAll`, `${route}`], revalidate: 300 },
   )(route);
+};
+
+export const getLast = async <R extends Route>(route: R, orderBy: keyof RouteMapping<R>, number: number): Promise<RouteMapping<R>[]> => {
+  return unstable_cache(
+    async (route, orderBy, number) => {
+      log(`Getting last ${number} ordered by ${orderBy} in ${route}`);
+      const ref = getFirestoreInstance().collection(route);
+      const querySnapshot = await ref.orderBy(orderBy, 'desc').limit(number).get();
+      const docsArray: RouteMapping<R>[] = [];
+
+      querySnapshot.forEach((doc) => docsArray.push(doc.data() as RouteMapping<R>));
+      log(`Got last ${docsArray.length} docs in ${route}!`);
+
+      return docsArray;
+    },
+    [],
+    { tags: [`firestore.getLast`, `${route}`], revalidate: 300 },
+  )(route, orderBy, number);
 };
 
 export const selectAll = async <R extends Route, K extends Extract<keyof RouteMapping<R>, string>>(
@@ -97,7 +115,7 @@ export const selectAll = async <R extends Route, K extends Extract<keyof RouteMa
       const querySnapshot = await ref.select(...fields).get();
 
       if (!querySnapshot.empty) {
-        log('Got it!');
+        log(`Got ${fields.join(', ')} from all documents in ${route}`);
         return querySnapshot.docs.map((doc) =>
           fields.reduce(
             (acc, field) => {
@@ -124,11 +142,13 @@ export const exists = async <R extends Route>(route: R, id: string): Promise<boo
 };
 
 export const set = async <R extends Route>(route: R, id: string, data: RouteMapping<R>): Promise<void> => {
+  log(`Setting ${route}/${id}`);
   const ref = getFirestoreInstance().collection(route).doc(id);
   await ref.set(data);
 };
 
 export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>, 'id'>): Promise<string> => {
+  log(`Adding new doc to ${route}`);
   const ref = getFirestoreInstance().collection(route);
   const docRef = await ref.add(data);
 
@@ -138,6 +158,7 @@ export const add = async <R extends Route>(route: R, data: Omit<RouteMapping<R>,
 };
 
 export const update = async <R extends Route>(route: R, id: string, data: UpdateData<RouteMapping<R>>) => {
+  log(`Updating ${route}/${id}`);
   const ref = getFirestoreInstance().collection(route).doc(id);
   await ref.update(data);
 };

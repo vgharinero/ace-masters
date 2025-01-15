@@ -36,7 +36,7 @@ export const TournamentSchema = z.object({
     .object({
       winner: z.string(),
       finalist: z.string(),
-      semifanilists: z.tuple([z.string(), z.string()]),
+      semifinalists: z.tuple([z.string(), z.string()]),
     })
     .optional(),
 });

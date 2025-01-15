@@ -74,4 +74,4 @@ const rateLimiter = (limit: number, windowMs: number) => {
   };
 };
 
-export const limiter = rateLimiter(1, 60 * 1000);
+export const limiter = rateLimiter(5, 60 * 1000);

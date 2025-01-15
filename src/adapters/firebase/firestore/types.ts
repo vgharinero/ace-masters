@@ -1,12 +1,16 @@
 import type { FieldValue } from 'firebase/firestore';
-import type { FirestoreUser, Group, Tournament } from './dto';
+import type { FirestoreUser, Group, Message, Tournament, Votes } from './dto';
 
+type VotesRoute = `users/${string}/votes/${number}/tour`;
+type MessagesRoute = `users/${string}/messages`;
 type TournamentRoute = `tournaments/${number}/tour`;
 
-export type Route = 'users' | 'groups' | TournamentRoute;
+export type Route = 'users' | MessagesRoute | VotesRoute | 'groups' | TournamentRoute;
 
 export type RouteMapping<R extends Route> = {
   users: FirestoreUser;
+  [key: MessagesRoute]: Message;
+  [key: VotesRoute]: Votes;
   groups: Group;
   [key: TournamentRoute]: Tournament;
 }[R];

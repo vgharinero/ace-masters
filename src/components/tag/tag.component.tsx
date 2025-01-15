@@ -1,7 +1,7 @@
 import type { BackgroundColor, TextColor } from '@constants/colors';
 import { clsx } from 'clsx';
-import { ButtonTag } from './button-tag.component';
-import type { TagFeedback, TagProps } from './tag.types';
+import type { ButtonTagProps, TagFeedback, TagProps } from './tag.types';
+import type { PropsWithChildren } from 'react';
 
 export const getFeedbackBackgroundColor = (feedback: TagFeedback): BackgroundColor =>
   (
@@ -27,11 +27,25 @@ export const getFeedbackTextColor = (feedback: TagFeedback): TextColor =>
 
 export const getBaseClasses = () => clsx('w-fit', 'flex', 'gap-layout-01', 'items-center', 'rounded-s', 'px-layout-02', 'py-layout-01');
 
-export const Tag = ({ feedback = 'neutral', selectable, children }: TagProps) => {
-  if (selectable) {
-    return <ButtonTag>{children}</ButtonTag>;
+const ButtonTag = ({ children, selected, onSelected }: PropsWithChildren<ButtonTagProps>) => {
+  const buttonClasses = clsx(
+    getBaseClasses(),
+    'selectable',
+    selected ? ['text-content-on', 'bg-background-high', 'text-content-on'] : ['text-content-mid', 'bg-background-low'],
+  );
+
+  return (
+    <button className={buttonClasses} onClick={() => onSelected?.()}>
+      {children}
+    </button>
+  );
+};
+
+export const Tag = ({ children, ...props }: TagProps) => {
+  if ('selected' in props) {
+    return <ButtonTag {...props}>{children}</ButtonTag>;
   }
 
-  const classes = clsx(getFeedbackBackgroundColor(feedback), getFeedbackTextColor(feedback), getBaseClasses());
+  const classes = clsx(getFeedbackBackgroundColor(props.feedback), getFeedbackTextColor(props.feedback), getBaseClasses());
   return <div className={classes}>{children}</div>;
 };

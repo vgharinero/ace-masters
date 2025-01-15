@@ -7,12 +7,6 @@ export const EmblemSchema = z.object({
   icon: IconVariantSchema,
 });
 
-export const MessageSchema = z.object({
-  uid: z.string(),
-  content: z.string(),
-  reaction: z.string().optional(),
-});
-
 export const UserSchema = z.object({
   id: z.string(),
   email: z.string(),
@@ -21,9 +15,30 @@ export const UserSchema = z.object({
   avatar: z.string(),
   groups: z.array(z.string()).optional(),
   emblems: z.array(EmblemSchema).optional(),
-  messages: z.record(z.number(), z.array(MessageSchema)).optional(),
+});
+
+export const MessageSchema = z.object({
+  id: z.string(),
+  uid: z.string(),
+  content: z.string(),
+  timestamp: z.number(),
+  reaction: z.string().optional(),
+});
+
+const VoteSchema = z.object({
+  draw_name: z.string().optional(),
+  nickname: z.string().optional(),
+  actual: z.string().optional(),
+});
+
+export const VotesSchema = z.object({
+  winner: VoteSchema,
+  finalist: VoteSchema,
+  semifinalists: z.tuple([VoteSchema, VoteSchema]),
 });
 
 export type Emblem = z.infer<typeof EmblemSchema>;
-export type Message = z.infer<typeof MessageSchema>;
 export type FirestoreUser = z.infer<typeof UserSchema>;
+export type Message = z.infer<typeof MessageSchema>;
+export type Vote = z.infer<typeof VoteSchema>;
+export type Votes = z.infer<typeof VotesSchema>;

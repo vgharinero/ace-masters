@@ -10,17 +10,10 @@ import { AchievementsSection } from './achievements.section';
 import { ClassificationSection } from './classification.section';
 import { GroupsEmptyState } from './group.empty-state';
 import { GroupHeader } from './group.header';
+import { getDecodedToken } from '@firebase/auth/server';
 
 const GroupsPage = async () => {
-  const tokens = await getTokens(await cookies(), { ...authConfig, headers: await headers() });
-  if (!tokens) {
-    return <GroupsEmptyState />;
-  }
-
-  const {
-    decodedToken: { uid },
-  } = tokens;
-
+  const { uid } = await getDecodedToken();
   const user = await get('users', uid);
   if (!user?.groups) {
     return <GroupsEmptyState />;

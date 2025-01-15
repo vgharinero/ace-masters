@@ -6,7 +6,6 @@ export const ScrollHandler = ({ targetId }: { targetId: string }) => {
   useEffect(() => {
     // Automatically scroll when component mounts or trigger changes if trigger is set
     const element = document.getElementById(targetId);
-    console.log(element);
     if (element) {
       element.scrollIntoView();
     }

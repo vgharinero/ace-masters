@@ -1,11 +1,10 @@
 'use server';
 
 import { authActionClient, limiter } from '@actions/safe-action';
-import { exists, set, update } from '@firebase/firestore/server';
-import { FieldValue } from 'firebase-admin/firestore';
+import { add, exists, set, update } from '@firebase/firestore/server';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { newUserSchema, publishMessageSchema, updateNicknameSchema } from './schema';
+import { newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema } from './schema';
 
 export const newUser = authActionClient
   .metadata({ name: 'NewUser' })
@@ -30,13 +29,29 @@ export const publishMessage = authActionClient
   .schema(publishMessageSchema)
   .bindArgsSchemas<[user: z.ZodString]>([z.string()])
   .action(async ({ parsedInput: { content }, bindArgsParsedInputs: [user], ctx: { uid } }) => {
+    // TODO: return interpretable error
     if (!limiter(uid)) {
       throw new Error('Rate limited');
     }
 
+    // TODO: move to shared/date
     const now = new Date();
     const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0));
-    const unixTimestamp = Math.floor(startOfDay.getTime() / 1000);
-    await update('users', user, { [`messages.${unixTimestamp}`]: FieldValue.arrayUnion({ content, uid }) });
-    revalidateTag(`users:${user}`);
+    const timestamp = Math.floor(startOfDay.getTime() / 1000);
+
+    await add(`users/${user}/messages`, { uid, content, timestamp });
+    revalidateTag(`users/${user}/messages`);
+  });
+
+export const reactMessage = authActionClient
+  .metadata({ name: 'ReactMessage' })
+  .schema(reactMessageSchema)
+  .action(async ({ parsedInput: { messageId, reaction }, ctx: { uid } }) => {
+    // TODO: return interpretable error
+    if (!limiter(uid)) {
+      throw new Error('Rate limited');
+    }
+
+    await update(`users/${uid}/messages`, messageId, { reaction });
+    revalidateTag(`users/${uid}/messages`);
   });
