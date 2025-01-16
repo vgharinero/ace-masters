@@ -4,4 +4,3 @@ export type VoteProps = {
   header: 'Ganador' | 'Finalista' | 'Semifinalistas';
   vote: Vote[];
 };
-

@@ -42,7 +42,7 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
     'rounded-m',
     'transition-all',
     'selectable',
-    width === 'hug' ? 'w-auto' : width === 'fill' ? 'w-[100%]' : width,
+    width === 'hug' ? 'w-fit' : width === 'fill' ? 'w-[100%]' : width,
     getButtonBackgroundColor({ variant, disabled, danger }),
   );
 

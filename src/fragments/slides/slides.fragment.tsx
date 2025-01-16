@@ -34,23 +34,26 @@ export const Slides = ({ slides }: SlidesProps) => {
     config: { tension: 250, friction: 30 },
   }));
 
-  const bind = useDrag(({ active, movement: [mx], direction: [dx], cancel }) => {
-    if (!active) {
-      if (Math.abs(mx) > containerWidth / 4) {
-        const newIndex = Math.max(0, Math.min(indexRef.current + (dx > 0 ? -1 : 1), slides.length - 1));
-        setIndex(newIndex);
-        api.start({ left: -newIndex * (containerWidth + slideMargin) });
+  const bind = useDrag(
+    ({ active, movement: [mx], direction: [dx], cancel }) => {
+      if (!active) {
+        if (Math.abs(mx) > containerWidth / 4) {
+          const newIndex = Math.max(0, Math.min(indexRef.current + (dx > 0 ? -1 : 1), slides.length - 1));
+          setIndex(newIndex);
+          api.start({ left: -newIndex * (containerWidth + slideMargin) });
+        } else {
+          api.start({ left: -indexRef.current * (containerWidth + slideMargin) });
+        }
       } else {
-        api.start({ left: -indexRef.current * (containerWidth + slideMargin) });
+        api.start({ left: mx - indexRef.current * (containerWidth + slideMargin), immediate: true });
       }
-    } else {
-      api.start({ left: mx - indexRef.current * (containerWidth + slideMargin), immediate: true });
-    }
 
-    if (cancel && Math.abs(mx) > containerWidth / 2) {
-      cancel();
-    }
-  });
+      if (cancel && Math.abs(mx) > containerWidth / 2) {
+        cancel();
+      }
+    },
+    { preventScroll: true },
+  );
 
   const handleDotClick = (i: number) => {
     setIndex(i);
@@ -58,7 +61,7 @@ export const Slides = ({ slides }: SlidesProps) => {
   };
 
   return (
-    <div className="w-full h-full" ref={containerRef}>
+    <div className="w-full h-full max-h-full max-w-full" ref={containerRef}>
       <animated.div {...bind()} className="flex h-full touch-none gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">

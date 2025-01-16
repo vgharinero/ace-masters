@@ -4,7 +4,7 @@ import { authActionClient, limiter } from '@actions/safe-action';
 import { add, exists, set, update } from '@firebase/firestore/server';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { freezeResultsSchema, newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema } from './schema';
+import { freezeResultsSchema, newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema, voteTournamentSchema } from './schema';
 
 export const newUser = authActionClient
   .metadata({ name: 'NewUser' })
@@ -55,6 +55,39 @@ export const reactMessage = authActionClient
     await update(`users/${uid}/messages`, messageId, { reaction });
     revalidateTag(`users/${uid}/messages`);
   });
+
+export const voteTournament = authActionClient
+  .metadata({ name: 'Vote' })
+  .schema(voteTournamentSchema)
+  .bindArgsSchemas<[tid: z.ZodString, year: z.ZodNumber]>([z.string(), z.number()])
+  .action(
+    async ({
+      parsedInput: {
+        winnerDrawName,
+        winnerNickname,
+        finalistDrawName,
+        finalistNickname,
+        semifinalistADrawName,
+        semifinalistANickname,
+        semifinalistBDrawName,
+        semifinalistBNickname,
+      },
+      bindArgsParsedInputs: [tid, year],
+      ctx: { uid },
+    }) => {
+      await set(`users/${uid}/votes/${year}/tour`, tid, {
+        id: tid,
+        winner: { draw_name: winnerDrawName, nickname: winnerNickname },
+        finalist: { draw_name: finalistDrawName, nickname: finalistNickname },
+        semifinalists: [
+          { draw_name: semifinalistADrawName, nickname: semifinalistANickname },
+          { draw_name: semifinalistBDrawName, nickname: semifinalistBNickname },
+        ],
+      });
+
+      revalidateTag(`users/${uid}/votes/${year}/tour:${tid}`);
+    },
+  );
 
 export const freezeResults = authActionClient
   .metadata({ name: 'FreezeResults' })

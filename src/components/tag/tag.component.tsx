@@ -25,7 +25,7 @@ export const getFeedbackTextColor = (feedback: TagFeedback): TextColor =>
     }) satisfies Record<TagFeedback, TextColor>
   )[feedback];
 
-export const getBaseClasses = () => clsx('w-fit', 'flex', 'gap-layout-01', 'items-center', 'rounded-s', 'px-layout-02', 'py-layout-01');
+export const getBaseClasses = () => clsx('w-fit', 'min-w-fit', 'flex', 'gap-layout-01', 'items-center', 'rounded-s', 'px-layout-02', 'py-layout-01');
 
 const ButtonTag = ({ children, selected, onSelected }: PropsWithChildren<ButtonTagProps>) => {
   const buttonClasses = clsx(

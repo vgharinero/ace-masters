@@ -6,6 +6,8 @@ import { WithModal } from '@fragments/modal';
 import { clsx } from 'clsx';
 import type { DropdownMenuProps } from './dropdown-menu.types';
 
+// Should not withModal be handled in child?
+// This will force to use client in child but...
 export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
   return (
     <div className="relative">

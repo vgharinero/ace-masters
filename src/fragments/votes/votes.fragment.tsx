@@ -3,10 +3,12 @@ import { Typography } from '@components/typography';
 import { Vote, VoteWithResult } from '@components/vote';
 import { getDecodedToken } from '@firebase/auth/server';
 import { get, select } from '@firebase/firestore/server';
+import { CompactVotes } from '@fragments/votes/votes.compact';
 import type { VotesProps } from './votes.types';
 
 export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
   const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
+    id: tid,
     winner: {},
     finalist: {},
     semifinalists: [{}, {}],
@@ -31,11 +33,10 @@ export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
         <Typography variant="label" size="L">
           {user?.nickname}
         </Typography>
-        (
+
         <Typography variant="label" size="L">
           0 puntos
         </Typography>
-        )
       </div>
       <VoteWithResult header="Ganador" vote={[votes.winner]} />
       <VoteWithResult header="Finalista" vote={[votes.finalist]} />
@@ -44,8 +45,9 @@ export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
   );
 };
 
-export const Votes = async ({ tid, year, uid }: VotesProps) => {
+export const Votes = async ({ tid, year, uid, compact }: VotesProps) => {
   const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
+    id: tid,
     winner: {},
     finalist: {},
     semifinalists: [{}, {}],
@@ -60,16 +62,18 @@ export const Votes = async ({ tid, year, uid }: VotesProps) => {
     name = user?.nickname;
   }
 
-  return (
-    <div className="flex flex-col gap-layout-03 bg-background-base rounded-m border-width-m border-low p-layout-04">
-      <div className="flex justify-between">
-        <Typography variant="label" size="L">
-          {name}
-        </Typography>
+  const content = (
+    <div className="flex flex-col gap-layout-02 bg-background-base rounded-m p-layout-04">
+      <Typography variant="label" size="L">
+        {name}
+      </Typography>
+      <div>
+        <Vote header="Ganador" vote={[votes.winner]} />
+        <Vote header="Finalista" vote={[votes.finalist]} />
+        <Vote header="Semifinalistas" vote={votes.semifinalists} />
       </div>
-      <Vote header="Ganador" vote={[votes.winner]} />
-      <Vote header="Finalista" vote={[votes.finalist]} />
-      <Vote header="Semifinalistas" vote={votes.semifinalists} />
     </div>
   );
+
+  return compact ? <CompactVotes>{content}</CompactVotes> : <div className="w-full rounded-m border-width-m border-low">{content}</div>;
 };

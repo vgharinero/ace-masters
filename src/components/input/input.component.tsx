@@ -1,25 +1,10 @@
-'use client';
-
 import { Icon, type IconVariant } from '@components/icon';
 import { Typography } from '@components/typography';
 import { clsx } from 'clsx';
-import { useRef, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
 import type { InputProps } from './input.types';
-
-const getClasses = ({ error, disabled }: Partial<InputProps<never>>) =>
-  clsx(
-    'w-full',
-    'bg-background-base',
-    'rounded-m',
-    'pl-layout-03',
-    'py-layout-04',
-    'border-width-m',
-    disabled ? 'border-low' : 'border-mid',
-    disabled ? 'placeholder:text-content-low' : 'placeholder:text-content-mid',
-    disabled ? 'text-content-low' : 'text-content-high',
-    error ? 'border-danger-high' : 'focus:border-highlight-high',
-    'focus-visible:outline-none', // TODO: review
-  );
+import { getClasses } from './input.utilities';
+import { TextArea } from './textarea.component';
 
 const getVariantIcon = ({ variant }: Partial<InputProps<never>>): Optional<IconVariant> => {
   switch (variant) {
@@ -34,19 +19,17 @@ const getVariantIcon = ({ variant }: Partial<InputProps<never>>): Optional<IconV
 
 const getInputContent = <S,>(props: InputProps<S>) => {
   switch (props.variant) {
-    case 'text-field':
-    case 'password':
-    case 'search':
-      return <TextField {...props} />;
     case 'select':
       return <Select {...props} />;
     case 'text-area':
       return <TextArea {...props} />;
   }
+
+  return <TextField {...props} />;
 };
 
 const TextField = <S,>({ name, register, placeholder, variant, error, disabled, required }: InputProps<S>) => {
-  const classes = getClasses({ error, disabled });
+  const classes = getClasses(error, disabled);
   const icon = getVariantIcon({ variant });
 
   return (
@@ -73,59 +56,23 @@ const Select = <S,>({}: InputProps<S>) => {
   return <div>To be done</div>;
 };
 
-const TextArea = <S,>({ name, register, placeholder, error, disabled, required }: InputProps<S>) => {
-  const classes = getClasses({ error, disabled });
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  const handleInput = () => {
-    const textarea = ref.current;
-    if (textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${textarea.scrollHeight + 2}px`;
-    }
-  };
-
-  return (
-    <textarea
-      {...register?.(name)}
-      name={name}
-      ref={ref}
-      className={classes}
-      onChange={handleInput}
-      placeholder={placeholder}
-      disabled={disabled}
-      required={required}
-    />
-  );
-};
-
-export const Input = <S,>({
-  register,
-  name,
-  placeholder,
-  variant = 'text-field',
-  label,
-  helper,
-  error,
-  disabled,
-  required,
-}: InputProps<S>): ReactElement<InputProps<S>> => {
-  const content = getInputContent({ register, name, placeholder, variant, error, disabled, required });
-  const color = disabled ? 'text-content-low' : 'text-content-mid';
+export const Input = <S,>(props: InputProps<S>): ReactElement<InputProps<S>> => {
+  const content = getInputContent(props);
+  const color = props.disabled ? 'text-content-low' : 'text-content-mid';
 
   return (
     <div className="flex flex-col gap-layout-01">
-      {label && (
-        <label htmlFor={name}>
+      {props.label && (
+        <label htmlFor={props.name}>
           <Typography variant="body" size="S" color={color}>
-            {label}
+            {props.label}
           </Typography>
         </label>
       )}
       <div className="w-full relative flex items-center">{content}</div>
-      {helper && (
-        <Typography variant="body" size="S" color={error ? 'text-danger-high' : color}>
-          {helper}
+      {props.helper && (
+        <Typography variant="body" size="S" color={props.error ? 'text-danger-high' : color}>
+          {props.helper}
         </Typography>
       )}
     </div>

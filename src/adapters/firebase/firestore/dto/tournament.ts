@@ -11,11 +11,7 @@ export const TournamentTypeSchema = z.enum(['250', '500', '1000', 'GS', 'OS', 'U
 export const TournamentStateSchema = z.enum(['old', 'live', 'soon', 'next']);
 
 export const TournamentPlayerSchema = z.object({
-  id: z.string(),
-  code_name: z.string(),
   draw_name: z.string(),
-  first_name: z.string(),
-  last_name: z.string(),
   flag: z.string(),
 });
 

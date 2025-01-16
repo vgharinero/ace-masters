@@ -32,6 +32,7 @@ const VoteSchema = z.object({
 });
 
 export const VotesSchema = z.object({
+  id: z.string(),
   winner: VoteSchema,
   finalist: VoteSchema,
   semifinalists: z.tuple([VoteSchema, VoteSchema]),

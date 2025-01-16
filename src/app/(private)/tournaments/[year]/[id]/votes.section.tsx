@@ -15,8 +15,6 @@ export const VotesSections = async ({ tid, uid, year }: { tid: string; uid: stri
     (group) => group !== undefined,
   );
 
-  console.log(tid, year);
-
   return (
     <SectionSelector
       header="tags"
@@ -26,7 +24,7 @@ export const VotesSections = async ({ tid, uid, year }: { tid: string; uid: stri
 
         return {
           label: group.name,
-          content: <GroupVotes users={users} />,
+          content: <GroupVotes users={users} tid={tid} year={year} />,
         };
       })}
     />

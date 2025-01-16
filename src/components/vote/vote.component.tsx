@@ -25,9 +25,15 @@ export const VoteWithResult = async ({ header, vote }: VoteProps) => (
 
 export const Vote = async ({ header, vote }: VoteProps) => {
   return (
-    <div>
-      {header}
-      {JSON.stringify(vote)}
+    <div className="flex flex-col border-b-width-m border-low py-layout-02 last:border-none">
+      <Typography variant="label" size="L">
+        {header}
+      </Typography>
+      {vote.map((v, i) => (
+        <Typography key={i} color="text-content-mid">
+          {v.nickname || v.draw_name}
+        </Typography>
+      ))}
     </div>
   );
 };

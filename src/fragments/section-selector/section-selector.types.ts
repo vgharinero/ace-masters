@@ -10,8 +10,8 @@ export type SectionSelectorProps = {
   header?: 'tabs' | 'tags';
 };
 
-export type SectionSelectorHeaderProps = { 
-  index: number; 
-  setIndex: Dispatch<SetStateAction<number>>; 
-  labels: string[] 
+export type SectionSelectorHeaderProps = {
+  index: number;
+  setIndex: Dispatch<SetStateAction<number>>;
+  labels: string[];
 };

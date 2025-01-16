@@ -29,7 +29,12 @@ export const Link = ({ href, highlight, className, children, ...props }: LinkPro
   };
 
   return (
-    <div className={clsx(className, highlight && (active ? 'text-highlight-high' : 'text-content-mid'))} onClick={handleNavigate} {...props}>
+    <div
+      className={clsx(className, highlight && (active ? 'text-highlight-high' : 'text-content-mid'))}
+      onDragCapture={(e) => console.log(e)}
+      onClick={handleNavigate}
+      {...props}
+    >
       {children}
     </div>
   );

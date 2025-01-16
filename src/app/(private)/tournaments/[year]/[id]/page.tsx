@@ -1,5 +1,4 @@
 import { BackHeader } from '@components/back-header';
-import { Button } from '@components/button';
 import { Header } from '@components/header';
 import { TournamentLocation } from '@components/tournament-card';
 import { PATHS } from '@constants/paths';
@@ -11,6 +10,7 @@ import { VotesWithResults } from '@fragments/votes';
 import { redirect } from 'next/navigation';
 import { TournamentLive } from './tournament.live';
 import { VotesSections } from './votes.section';
+import { TournamentSoon } from './tournament.soon';
 
 const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: string }> }) => {
   const { uid } = await getDecodedToken();
@@ -20,12 +20,16 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
   if (!tournament) redirect(PATHS.TOURNAMENTS);
 
   const state = getTournamentState(tournament);
+  console.log(state);
   if (state === 'next') redirect(PATHS.TOURNAMENTS);
 
+  const title = tournament.name;
+  const subtitle = <TournamentLocation {...tournament} />
+
   return (
-    <div className="">
+    <div className="flex flex-col h-full overflow-y-clip">
       <BackHeader defaultRoute="/" />
-      <Header title={tournament.name} subtitle={<TournamentLocation {...tournament} />} />
+      <Header title={title} subtitle={subtitle} />
       {
         {
           old: (
@@ -37,12 +41,7 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
             />
           ),
           live: <TournamentLive tid={id} uid={uid} year={year} />,
-          soon: (
-            <>
-              <VotesSections tid={id} uid={uid} year={year} />
-              <Button label="Comenzar votación" />
-            </>
-          ),
+          soon: <TournamentSoon tid={id} uid={uid} year={year} title={title} subtitle={subtitle} />,
         }[state]
       }
     </div>

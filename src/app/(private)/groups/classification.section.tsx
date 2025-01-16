@@ -1,8 +1,8 @@
-import { Typography } from '@components/typography';
-import { entries, keys } from '@shared/object';
 import { Link } from '@components/link';
-import { InviteMorePeopleCard } from './group.invite-card';
+import { Typography } from '@components/typography';
 import { PATHS } from '@constants/paths';
+import { entries, keys } from '@shared/object';
+import { InviteMorePeopleCard } from './group.invite-card';
 
 export const ClassificationSection = async ({ groupId, members }: { groupId: string; members: Record<string, [string, number]> }) => (
   <div className="flex justify-center">

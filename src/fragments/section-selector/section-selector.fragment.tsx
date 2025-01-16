@@ -25,7 +25,7 @@ const TabsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => 
 // SectionTab receives active property, where Tag decides by its own if is selected or not
 // TODO: join behaviours
 const TagsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => (
-  <div className="flex gap-layout-02">
+  <div className="flex gap-layout-02 overflow-x-auto scrollbar-none">
     {labels.map((label, i) => (
       <Tag key={label} selected={index === i} onSelected={() => setIndex(i)}>
         <Typography variant="label" size="S">
