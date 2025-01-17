@@ -2,12 +2,18 @@
 
 import { BackdropContext } from '@contexts/backdrop/backdrop.context';
 import { clsx } from 'clsx';
-import { useState, type FC, type PropsWithChildren } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type FC, type PropsWithChildren } from 'react';
 
 export const BackdropProvider: FC<PropsWithChildren> = ({ children }) => {
+  const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
-  const [onClickHandler, setOnClickHandler] = useState<(() => void) | undefined>();
+  const [onClickHandler, setOnClickHandler] = useState<Optional<Function>>();
+
+  useEffect(() => {
+    setIsOverlayVisible(false);
+  }, [pathname]);
 
   const showBackdrop = (isOverlayVisible: boolean, onClick?: () => void) => {
     setIsOverlayVisible(isOverlayVisible);

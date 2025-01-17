@@ -52,7 +52,7 @@ export const Slides = ({ slides }: SlidesProps) => {
         cancel();
       }
     },
-    { preventScroll: true },
+    { axis: 'x', preventScroll: true, eventOptions: { passive: false } },
   );
 
   const handleDotClick = (i: number) => {
@@ -61,7 +61,7 @@ export const Slides = ({ slides }: SlidesProps) => {
   };
 
   return (
-    <div className="w-full h-full max-h-full max-w-full" ref={containerRef}>
+    <div className="w-full h-full max-h-full max-w-full overflow-hidden" ref={containerRef}>
       <animated.div {...bind()} className="flex h-full touch-none gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">
