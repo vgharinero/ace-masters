@@ -3,12 +3,13 @@ import { LocalizedCountDown, LocalizedDateRange } from '@components/localized-da
 import { Typography } from '@components/typography';
 import { mapTournamentSurface, mapTournamentType, type Tournament } from '@firebase/firestore/dto';
 import { clsx } from 'clsx';
-import Image from 'next/image';
 import type { TournamentCardProps } from './tournament-card.types';
 
 export const TournamentLocation = ({ country, flag, cities }: Pick<Tournament, 'country' | 'flag' | 'cities'>) => (
   <div className="flex gap-layout-02 items-center">
-    <Image src={flag} width="0" height="0" sizes="100vw" className="w-auto h-layout-03 rounded-sm shadow-md" alt={`${country} flag`} priority />
+    <svg className="w-layout-05 h-layout-03 rounded-s shadow-md overflow-hidden">
+      <use href={`/flags.svg#flag-${flag}`} />
+    </svg>
     <Typography variant="body" size="M" color="text-content-mid">
       {cities.join('-')}, {country}
     </Typography>

@@ -1,5 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 export type SlidesProps = {
-  slides: ReactNode[];
+  slides: ReactElement[];
+  onIndexChange?: (index: number) => void;
+  parentIndex?: number;
+  onClick?: () => void;
 };

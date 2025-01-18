@@ -1,39 +1,43 @@
 'use client';
 
 import { Icon } from '@components/icon';
-import { useBackdrop } from '@contexts/backdrop';
 import { clsx } from 'clsx';
-import { cloneElement, useEffect, useState, type MouseEvent } from 'react';
+import { cloneElement, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WithModalProps } from './modal.types';
 
-export const WithModal = ({ position, animated, portal = true, isBackdropVisible = true, content, children, closeIcon }: WithModalProps) => {
-  const { showBackdrop, hideBackdrop } = useBackdrop();
+let openModals = 0;
+
+export const WithModal = ({ position, animated, portal = true, showBackdrop = true, content, children, closeIcon }: WithModalProps) => {
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isBackdropVisible, setIsBackdropVisible] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   const hideModal = () => {
+    if (!isOpen) return;
+    openModals--;
+    console.log('hide', openModals);
     setIsOpen(false);
-    hideBackdrop();
+    setIsBackdropVisible(false);
   };
 
   const openModal = () => {
-    showBackdrop(isBackdropVisible, () => {
-      hideModal();
-    });
+    if (isOpen) return;
+    openModals++;
+    console.log('open', openModals);
+    setIsBackdropVisible(true);
     setIsOpen(true);
   };
 
   const classes = clsx(
-    'z-modal',
     'absolute',
     'transition-all',
     isOpen ? 'duration-700' : 'duration-500',
-    !isOpen ? 'pointer-events-none' : 'pointer-events-auto',
+    isOpen ? 'pointer-events-auto' : 'pointer-events-none',
     isOpen ? 'opacity-100' : 'opacity-0',
     position,
     animated &&
@@ -53,24 +57,36 @@ export const WithModal = ({ position, animated, portal = true, isBackdropVisible
   );
 
   const modal = (
-    <div className={classes}>
-      {typeof content === 'function' ? content(hideModal) : content}
-      {closeIcon && (
-        <div className="absolute top-layout-05 right-layout-04" onClick={hideModal}>
-          <Icon variant="cross" size="24" />
-        </div>
-      )}
-    </div>
+    <>
+      <div
+        className={clsx(
+          'transition-opacity',
+          'duration-300',
+          'fixed',
+          'inset-0',
+          showBackdrop && 'bg-background-overlay',
+          isBackdropVisible ? 'pointer-events-auto' : 'pointer-events-none',
+          isBackdropVisible ? 'opacity-100' : 'opacity-0',
+        )}
+        style={{ zIndex: 60 + openModals + 1 }}
+        onClick={hideModal}
+      />
+      <div className={classes} style={{ zIndex: 60 + openModals + 2 }}>
+        {typeof content === 'function' ? content(hideModal) : content}
+        {closeIcon && (
+          <div className="absolute top-layout-05 right-layout-04" onClick={hideModal}>
+            <Icon variant="cross" size="24" />
+          </div>
+        )}
+      </div>
+    </>
   );
 
   return (
     <>
       {children &&
         cloneElement(children, {
-          onClick: (event: MouseEvent) => {
-            children.props.onClick?.(event);
-            setTimeout(openModal, 0);
-          },
+          onClick: () => setTimeout(openModal, 10),
         })}
       {portal ? (isMounted ? createPortal(modal, document.body) : null) : modal}
     </>

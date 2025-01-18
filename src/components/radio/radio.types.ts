@@ -7,4 +7,5 @@ export type RadioProps<S> = {
   register?: UseFormRegister<S extends Schema ? Infer<S> : never>;
   option: ReactNode;
   value: string | number;
+  onClick?: () => void;
 };

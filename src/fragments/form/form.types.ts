@@ -3,10 +3,11 @@ import type { RadioGroupProps } from '@fragments/radio-group';
 import type { Infer, Schema } from 'next-safe-action/adapters/types';
 import type { HookSafeActionFn } from 'next-safe-action/hooks';
 import type { ReactElement } from 'react';
+import type { DeepPartial } from 'react-hook-form';
 
 export type FormProps<ServerError, S extends Schema, BAS extends readonly Schema[], CVE, CBAVE, Data> = {
   action: HookSafeActionFn<ServerError, S, BAS, CVE, CBAVE, Data>;
   schema: S;
   inputs: (InputProps<S> | RadioGroupProps<S>)[];
-  render: (inputs: Record<keyof Infer<S>, ReactElement>) => ReactElement;
+  render: (inputs: Record<keyof Infer<S>, ReactElement>, watch?: DeepPartial<Infer<S>>) => ReactElement;
 };

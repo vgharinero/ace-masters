@@ -8,20 +8,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useHookFormAction } from '@next-safe-action/adapter-react-hook-form/hooks';
 import type { Infer } from 'next-safe-action/adapters/types';
 import { useRouter } from 'next/navigation';
-import { type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type PropsWithChildren, type ReactElement, type ReactNode } from 'react';
+import type { DeepPartial } from 'react-hook-form';
 import type { Schema } from 'zod';
 import type { FormProps } from './form.types';
 
-const isRadioProps = <S,>(props: InputProps<S> | RadioGroupProps<S>): props is RadioGroupProps<S> => (props as any).options !== undefined;
+const isRadioProps = <S,>(props: InputProps<S> | RadioGroupProps<S>): props is RadioGroupProps<S> => 'options' in props;
 
 export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[], CVE, CBAVE, Data>({
   action,
   schema,
   inputs,
-  render: children,
+  render,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
   const router = useRouter();
   const { showLoading, hideLoading } = useLoading();
+  const [formValues, setFormValues] = useState<DeepPartial<Infer<S>>>();
 
   const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, zodResolver(schema), {
     actionProps: {
@@ -59,22 +61,28 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
     {} as Record<keyof Infer<S>, ReactElement>,
   );
 
+  useEffect(() => {
+    const subscription = form.watch((values) => setFormValues(values));
+    return () => subscription.unsubscribe();
+  });
+
   return (
     <form onSubmit={handleSubmitWithAction} className="flex flex-col flex-grow min-h-0">
-      {children(enrichedInputs)}
+      {render(enrichedInputs, formValues)}
       {form.formState.errors.root ? <p>{form.formState.errors.root.message}</p> : null}
     </form>
   );
 };
 
 // TODO: makes sense here? Maybe modal?
+// Change children by only form?
 export const FormWrapper = ({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: ReactNode }>) => (
   <div className="w-dvw h-dvh bg-background-base-alt">
     <div className="flex flex-col px-layout-04 pt-layout-04 h-full">
       <div className="h-auto">
         <Header title={title} subtitle={subtitle} />
       </div>
-      <div className="flex flex-grow flex-col min-h-0">{children}</div>
+      {children}
     </div>
   </div>
 );

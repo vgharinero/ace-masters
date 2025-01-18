@@ -3,10 +3,10 @@
 import { animated, useSpring } from '@react-spring/web';
 import { useDrag } from '@use-gesture/react';
 import { clsx } from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { cloneElement, useEffect, useRef, useState } from 'react';
 import type { SlidesProps } from './slides.types';
 
-export const Slides = ({ slides }: SlidesProps) => {
+export const Slides = ({ slides, onIndexChange, parentIndex, onClick }: SlidesProps) => {
   const [index, setIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
   const indexRef = useRef(index);
@@ -25,9 +25,17 @@ export const Slides = ({ slides }: SlidesProps) => {
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  useEffect(() => {
+  const handleIndexChange = (index: number) => {
+    setIndex(index);
+    onIndexChange?.(index);
     indexRef.current = index;
-  }, [index]);
+  };
+
+  useEffect(() => {
+    if (parentIndex && index !== parentIndex) {
+      handleDotClick(parentIndex);
+    }
+  }, [parentIndex]);
 
   const [style, api] = useSpring(() => ({
     left: 0,
@@ -35,12 +43,13 @@ export const Slides = ({ slides }: SlidesProps) => {
   }));
 
   const bind = useDrag(
-    ({ active, movement: [mx], direction: [dx], cancel }) => {
+    ({ active, movement: [mx], direction: [dx], cancel, event }) => {
+      event.preventDefault();
       if (!active) {
         if (Math.abs(mx) > containerWidth / 4) {
           const newIndex = Math.max(0, Math.min(indexRef.current + (dx > 0 ? -1 : 1), slides.length - 1));
-          setIndex(newIndex);
           api.start({ left: -newIndex * (containerWidth + slideMargin) });
+          handleIndexChange(newIndex);
         } else {
           api.start({ left: -indexRef.current * (containerWidth + slideMargin) });
         }
@@ -52,20 +61,20 @@ export const Slides = ({ slides }: SlidesProps) => {
         cancel();
       }
     },
-    { axis: 'x', preventScroll: true, eventOptions: { passive: false } },
+    { axis: 'x' },
   );
 
   const handleDotClick = (i: number) => {
-    setIndex(i);
+    handleIndexChange(i);
     api.start({ left: -i * (containerWidth + slideMargin) });
   };
 
   return (
     <div className="w-full h-full max-h-full max-w-full overflow-hidden" ref={containerRef}>
-      <animated.div {...bind()} className="flex h-full touch-none gap-layout-08 relative" style={style}>
+      <animated.div {...bind()} className="flex h-full touch-pan-y gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">
-            {slide}
+            {cloneElement(slide, { onClick })}
           </div>
         ))}
       </animated.div>

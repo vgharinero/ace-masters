@@ -13,11 +13,15 @@ export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
     <div className="relative">
       <WithModal
         portal={false}
+        showBackdrop={false}
         position={['right-0']}
         content={(hideModal) => (
           <div
             className={clsx('flex', 'flex-col', 'py-layout-02', 'bg-background-base', 'border-width-m', 'border-low', 'rounded-m', width || 'w-[180px]')}
-            onClick={hideModal}
+            onClick={(event) => {
+              event?.stopPropagation();
+              hideModal();
+            }}
           >
             {items.map(({ ...props }) => {
               const item = <DropdownItem key={props.label} {...props} />;

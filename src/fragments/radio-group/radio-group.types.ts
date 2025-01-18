@@ -7,4 +7,5 @@ export type RadioGroupProps<S> = {
   register?: UseFormRegister<S extends Schema ? Infer<S> : never>;
   label: string;
   options: Omit<RadioProps<S>, 'name'>[];
+  onClick?: () => void;
 };

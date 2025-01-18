@@ -12,8 +12,8 @@ export default {
   theme: {
     extend: {
       zIndex: {
-        loading: '90',
-        dropdown: '80',
+        loading: '100',
+        dropdown: '90',
         modal: '70',
         backdrop: '60',
       },
