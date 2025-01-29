@@ -12,7 +12,7 @@ import { GroupHeader } from './group.header';
 const GroupsPage = async () => {
   const { uid } = await getDecodedToken();
   const user = await select('users', uid, ['nickname', 'groups']);
-  if (!user?.groups) {
+  if (!user?.groups || user.groups.length < 1) {
     return <GroupsEmptyState />;
   }
 

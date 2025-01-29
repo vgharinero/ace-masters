@@ -23,6 +23,7 @@ export const VotesSections = async ({ tid, uid, year }: { tid: string; uid: stri
         delete users[uid];
 
         return {
+          key: group.name,
           label: group.name,
           content: <GroupVotes users={users} tid={tid} year={year} />,
         };

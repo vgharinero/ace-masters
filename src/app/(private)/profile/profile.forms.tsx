@@ -12,7 +12,7 @@ export const PublishMessageForm = ({ user, nickname }: { user: string; nickname:
     <Form
       action={boundedPublishMessage}
       schema={publishMessageSchema}
-      inputs={[{ name: 'content', placeholder: `Dile algo al ${nickname}`, required: true }]}
+      inputs={[{ name: 'content', placeholder: `Dile algo a ${nickname}`, required: true }]}
       render={({ content }) => (
         <div className="flex gap-layout-02">
           <div className="flex-grow">{content}</div>

@@ -1,4 +1,4 @@
-import { UserSchema, VotesSchema } from '@firebase/firestore/dto';
+import { UserSchema } from '@firebase/firestore/dto';
 import { z } from 'zod';
 
 export const newUserSchema = z.object({ user: UserSchema });
@@ -14,10 +14,8 @@ export const voteTournamentSchema = z.object({
   winnerNickname: z.string(),
   finalistDrawName: z.string(),
   finalistNickname: z.string(),
-  semifinalistADrawName: z.string(),
-  semifinalistBDrawName: z.string(),
-  semifinalistANickname: z.string(),
-  semifinalistBNickname: z.string(),
+  semifinalist1DrawName: z.string(),
+  semifinalist1Nickname: z.string(),
+  semifinalist2DrawName: z.string(),
+  semifinalist2Nickname: z.string(),
 });
-
-export const freezeResultsSchema = z.object({ tid: z.string(), year: z.number(), votes: VotesSchema });

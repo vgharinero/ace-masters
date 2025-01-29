@@ -25,7 +25,7 @@ export const VoteForm = ({
   players: TournamentPlayer[];
 }) => {
   const [index, setIndex] = useState(0);
-  
+
   const bindedVoteTournament = voteTournament.bind(null, tid, year);
   const options = players.map((player) => ({
     option: (
@@ -53,10 +53,10 @@ export const VoteForm = ({
           { name: 'winnerNickname', label: 'Ponle un apodo', placeholder: 'Apodo del ganador' },
           { name: 'finalistDrawName', label: '¿Quién será el finalista?', options },
           { name: 'finalistNickname', label: 'Ponle un apodo', placeholder: 'Apodo del finalista' },
-          { name: 'semifinalistADrawName', label: '¿Quién será uno de los semifinalistas?', placeholder: '', options },
-          { name: 'semifinalistANickname', label: 'Ponle un apodo', placeholder: 'Apodo del primer semifinalista' },
-          { name: 'semifinalistBDrawName', label: '¿Quién será el otro semifinalista?', placeholder: '', options },
-          { name: 'semifinalistBNickname', label: 'Ponle un apodo', placeholder: 'Apodo del segundo semifinalista' },
+          { name: 'semifinalist1DrawName', label: '¿Quién será uno de los semifinalistas?', placeholder: '', options },
+          { name: 'semifinalist1Nickname', label: 'Ponle un apodo', placeholder: 'Apodo del primer semifinalista' },
+          { name: 'semifinalist2DrawName', label: '¿Quién será el otro semifinalista?', placeholder: '', options },
+          { name: 'semifinalist2Nickname', label: 'Ponle un apodo', placeholder: 'Apodo del segundo semifinalista' },
         ]}
         render={(
           {
@@ -64,14 +64,13 @@ export const VoteForm = ({
             winnerNickname,
             finalistDrawName,
             finalistNickname,
-            semifinalistADrawName,
-            semifinalistANickname,
-            semifinalistBDrawName,
-            semifinalistBNickname,
+            semifinalist1DrawName,
+            semifinalist1Nickname,
+            semifinalist2DrawName,
+            semifinalist2Nickname,
           },
           values,
         ) => {
-
           return (
             <WithModal
               position={['bottom-0']}
@@ -85,20 +84,20 @@ export const VoteForm = ({
                     <Typography variant="label" size="L">
                       <div className={clsx(index !== 0 && 'hidden')}>{values?.winnerDrawName}</div>
                       <div className={clsx(index !== 1 && 'hidden')}>{values?.finalistDrawName}</div>
-                      <div className={clsx(index !== 2 && 'hidden')}>{values?.semifinalistADrawName}</div>
-                      <div className={clsx(index !== 2 && 'hidden')}>{values?.semifinalistBDrawName}</div>
+                      <div className={clsx(index !== 2 && 'hidden')}>{values?.semifinalist1DrawName}</div>
+                      <div className={clsx(index !== 2 && 'hidden')}>{values?.semifinalist2DrawName}</div>
                     </Typography>
                     <svg className="w-layout-06 h-layout-04 rounded-s shadow-md overflow-hidden">
                       <use className={clsx(index !== 0 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.winnerDrawName)}`} />
                       <use className={clsx(index !== 1 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.finalistDrawName)}`} />
-                      <use className={clsx(index !== 2 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.semifinalistADrawName)}`} />
-                      <use className={clsx(index !== 2 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.semifinalistBDrawName)}`} />
+                      <use className={clsx(index !== 2 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.semifinalist1DrawName)}`} />
+                      <use className={clsx(index !== 2 && 'hidden')} href={`/flags.svg#flag-${getPlayerFlag(values?.semifinalist2DrawName)}`} />
                     </svg>
                   </div>
                   <div className={clsx(index !== 0 && 'hidden')}>{winnerNickname}</div>
                   <div className={clsx(index !== 1 && 'hidden')}>{finalistNickname}</div>
-                  <div className={clsx(index !== 2 && 'hidden')}>{semifinalistANickname}</div>
-                  <div className={clsx(index !== 2 && 'hidden')}>{semifinalistBNickname}</div>
+                  <div className={clsx(index !== 2 && 'hidden')}>{semifinalist1Nickname}</div>
+                  <div className={clsx(index !== 2 && 'hidden')}>{semifinalist2Nickname}</div>
                   <div className="flex flex-col w-full gap-layout-02">
                     <Button
                       label="Continuar"
@@ -121,7 +120,7 @@ export const VoteForm = ({
                 </div>
               )}
             >
-              <Slides slides={[winnerDrawName, finalistDrawName, semifinalistADrawName, semifinalistBDrawName]} onIndexChange={setIndex} parentIndex={index} />
+              <Slides slides={[winnerDrawName, finalistDrawName, semifinalist1DrawName, semifinalist2DrawName]} onIndexChange={setIndex} parentIndex={index} />
             </WithModal>
           );
         }}

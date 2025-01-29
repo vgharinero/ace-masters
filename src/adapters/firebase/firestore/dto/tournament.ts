@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 /** */
 export const TournamentSurfaceSchema = z.enum(['Clay', 'Hard', 'Grass']);
-export const TournamentTypeSchema = z.enum(['250', '500', '1000', 'GS', 'OS', 'UC', 'DCR', 'WC', 'XXI', 'LVR']);
+export const TournamentTypeSchema = z.enum(['250', '500', '1000', 'GS', 'OS', 'WC']);
 export const TournamentStateSchema = z.enum(['old', 'live', 'soon', 'next']);
 
 export const TournamentPlayerSchema = z.object({

@@ -1,6 +1,6 @@
-import type { Vote } from '@firebase/firestore/dto';
+import type { MultipleVote, Vote } from '@firebase/firestore/dto';
 
 export type VoteProps = {
   header: 'Ganador' | 'Finalista' | 'Semifinalistas';
-  vote: Vote[];
+  vote: Vote | MultipleVote;
 };

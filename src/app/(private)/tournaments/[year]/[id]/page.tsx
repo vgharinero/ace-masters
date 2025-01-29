@@ -20,7 +20,6 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
   if (!tournament) redirect(PATHS.TOURNAMENTS);
 
   const state = getTournamentState(tournament);
-  console.log(state);
   if (state === 'next') redirect(PATHS.TOURNAMENTS);
 
   const title = tournament.name;

@@ -1,4 +1,3 @@
-import { freezeResults } from '@actions/user';
 import { Typography } from '@components/typography';
 import { Vote, VoteWithResult } from '@components/vote';
 import { getDecodedToken } from '@firebase/auth/server';
@@ -11,19 +10,20 @@ export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
     id: tid,
     winner: {},
     finalist: {},
-    semifinalists: [{}, {}],
+    semifinalists: {},
   };
 
-  if (!votes.winner.actual) {
-    const tournament = await select(`tournaments/${year}/tour`, tid, ['results']);
-    if (tournament && tournament.results) {
-      votes.winner.actual = tournament.results.winner;
-      votes.finalist.actual = tournament.results.finalist;
-      votes.semifinalists[0].actual = tournament.results.semifinalists[0];
-      votes.semifinalists[1].actual = tournament.results.semifinalists[1];
-      await freezeResults({ tid, year, votes });
-    }
-  }
+  // INFO: Should be fixed in crawler
+  // if (!votes.winner.actual) {
+  //   const tournament = await select(`tournaments/${year}/tour`, tid, ['results']);
+  //   if (tournament && tournament.results) {
+  //     votes.winner.actual = tournament.results.winner;
+  //     votes.finalist.actual = tournament.results.finalist;
+  //     votes.semifinalists[0].actual = tournament.results.semifinalists[0];
+  //     votes.semifinalists[1].actual = tournament.results.semifinalists[1];
+  //     await freezeResults({ tid, year, votes });
+  //   }
+  // }
 
   const user = await select('users', uid, ['nickname']);
 
@@ -35,11 +35,11 @@ export const VotesWithResults = async ({ tid, year, uid }: VotesProps) => {
         </Typography>
 
         <Typography variant="label" size="L">
-          0 puntos
+          {votes.points ?? 0} puntos
         </Typography>
       </div>
-      <VoteWithResult header="Ganador" vote={[votes.winner]} />
-      <VoteWithResult header="Finalista" vote={[votes.finalist]} />
+      <VoteWithResult header="Ganador" vote={votes.winner} />
+      <VoteWithResult header="Finalista" vote={votes.finalist} />
       <VoteWithResult header="Semifinalistas" vote={votes.semifinalists} />
     </div>
   );
@@ -50,7 +50,7 @@ export const Votes = async ({ tid, year, uid, compact }: VotesProps) => {
     id: tid,
     winner: {},
     finalist: {},
-    semifinalists: [{}, {}],
+    semifinalists: {},
   };
 
   let name;
@@ -68,8 +68,8 @@ export const Votes = async ({ tid, year, uid, compact }: VotesProps) => {
         {name}
       </Typography>
       <div>
-        <Vote header="Ganador" vote={[votes.winner]} />
-        <Vote header="Finalista" vote={[votes.finalist]} />
+        <Vote header="Ganador" vote={votes.winner} />
+        <Vote header="Finalista" vote={votes.finalist} />
         <Vote header="Semifinalistas" vote={votes.semifinalists} />
       </div>
     </div>

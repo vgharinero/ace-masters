@@ -4,7 +4,7 @@ import { authActionClient, limiter } from '@actions/safe-action';
 import { add, exists, set, update } from '@firebase/firestore/server';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { freezeResultsSchema, newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema, voteTournamentSchema } from './schema';
+import { newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema, voteTournamentSchema } from './schema';
 
 export const newUser = authActionClient
   .metadata({ name: 'NewUser' })
@@ -67,10 +67,10 @@ export const voteTournament = authActionClient
         winnerNickname,
         finalistDrawName,
         finalistNickname,
-        semifinalistADrawName,
-        semifinalistANickname,
-        semifinalistBDrawName,
-        semifinalistBNickname,
+        semifinalist1DrawName,
+        semifinalist1Nickname,
+        semifinalist2DrawName,
+        semifinalist2Nickname,
       },
       bindArgsParsedInputs: [tid, year],
       ctx: { uid },
@@ -79,25 +79,14 @@ export const voteTournament = authActionClient
         id: tid,
         winner: { draw_name: winnerDrawName, nickname: winnerNickname },
         finalist: { draw_name: finalistDrawName, nickname: finalistNickname },
-        semifinalists: [
-          { draw_name: semifinalistADrawName, nickname: semifinalistANickname },
-          { draw_name: semifinalistBDrawName, nickname: semifinalistBNickname },
-        ],
+        semifinalists: {
+          draw_name_1: semifinalist1DrawName,
+          nickname_1: semifinalist1Nickname,
+          draw_name_2: semifinalist2DrawName,
+          nickname_2: semifinalist2Nickname,
+        },
       });
 
       revalidateTag(`users/${uid}/votes/${year}/tour:${tid}`);
     },
   );
-
-export const freezeResults = authActionClient
-  .metadata({ name: 'FreezeResults' })
-  .schema(freezeResultsSchema)
-  .action(async ({ parsedInput: { tid, year, votes }, ctx: { uid } }) => {
-    if (!votes.winner.draw_name) {
-      await set(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
-    } else {
-      await update(`users/${uid}/votes/${year}/tour`, tid, { ...votes });
-    }
-
-    revalidateTag(`users/${uid}/votes/${year}/tour:${tid}`);
-  });
