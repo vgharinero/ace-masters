@@ -6,11 +6,11 @@ import { getDecodedToken } from '@firebase/auth/server';
 import { getTournamentState } from '@firebase/firestore/dto';
 import { get } from '@firebase/firestore/server';
 import { SectionSelector } from '@fragments/section-selector';
-import { VotesWithResults } from '@fragments/votes';
+import { ComparedVotes } from '@fragments/votes';
 import { redirect } from 'next/navigation';
 import { TournamentLive } from './tournament.live';
-import { VotesSections } from './votes.section';
 import { TournamentSoon } from './tournament.soon';
+import { VotesSections } from './votes.section';
 
 const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: string }> }) => {
   const { uid } = await getDecodedToken();
@@ -23,7 +23,7 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
   if (state === 'next') redirect(PATHS.TOURNAMENTS);
 
   const title = tournament.name;
-  const subtitle = <TournamentLocation {...tournament} />
+  const subtitle = <TournamentLocation {...tournament} />;
 
   return (
     <div className="flex flex-col h-full overflow-y-clip">
@@ -34,7 +34,7 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
           old: (
             <SectionSelector
               sections={[
-                { label: 'Mis resultados', content: <VotesWithResults tid={id} uid={uid} year={year} /> },
+                { label: 'Mis resultados', content: <ComparedVotes tid={id} uid={uid} year={year} /> },
                 { label: 'Votaciones', content: <VotesSections tid={id} uid={uid} year={year} /> },
               ]}
             />

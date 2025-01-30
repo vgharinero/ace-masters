@@ -13,13 +13,13 @@ export const mapVoteToArray = (vote: Vote | MultipleVote): Vote[] => {
       voteArray[0].actual = vote.actual_1;
     }
     if ('draw_name_2' in vote) {
-      voteArray[0].draw_name = vote.draw_name_1;
+      voteArray[1].draw_name = vote.draw_name_2;
     }
     if ('nickname_2' in vote) {
-      voteArray[0].nickname = vote.nickname_1;
+      voteArray[1].nickname = vote.nickname_2;
     }
     if ('actual_2' in vote) {
-      voteArray[0].actual = vote.actual_1;
+      voteArray[1].actual = vote.actual_2;
     }
     return voteArray;
   }

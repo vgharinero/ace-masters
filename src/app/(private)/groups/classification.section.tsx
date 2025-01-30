@@ -10,7 +10,7 @@ export const ClassificationSection = async ({ groupId, members }: { groupId: str
       {entries(members)
         .sort(([, [, pointsA]], [, [, pointsB]]) => pointsB - pointsA)
         .map(([uid, [nickname, points]]) => (
-          <Link key={nickname} href={`${PATHS.PROFILE}/${uid}`}>
+          <Link key={nickname} href={`${PATHS.PROFILE}/${uid}`} className="touch-pan-y">
             <div className="flex justify-between px-layout-04 py-layout-03 border-b-width-m border-content-low">
               <Typography variant="label" size="M">
                 {nickname}

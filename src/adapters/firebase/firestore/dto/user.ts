@@ -29,6 +29,7 @@ export const VoteSchema = z.object({
   draw_name: z.string().optional(),
   nickname: z.string().optional(),
   actual: z.string().optional(),
+  points: z.number().optional(),
 });
 
 export const MultipleVoteSchema = z.object({
@@ -38,6 +39,7 @@ export const MultipleVoteSchema = z.object({
   draw_name_2: z.string().optional(),
   nickname_2: z.string().optional(),
   actual_2: z.string().optional(),
+  points: z.number().optional(),
 });
 
 export const VotesSchema = z.object({

@@ -70,7 +70,7 @@ export const Slides = ({ slides, onIndexChange, parentIndex, onClick }: SlidesPr
   };
 
   return (
-    <div className="w-full h-full max-h-full max-w-full overflow-hidden" ref={containerRef}>
+    <div className="w-full h-full max-h-full max-w-full clearfix" ref={containerRef}>
       <animated.div {...bind()} className="flex h-full touch-pan-y gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">

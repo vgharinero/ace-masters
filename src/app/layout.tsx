@@ -1,6 +1,6 @@
 import { APP_NAME, COPYRIGHT } from '@constants/texts';
 import { LoadingProvider } from '@contexts/loading';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
 import type { PropsWithChildren } from 'react';
 import './globals.css';
@@ -10,6 +10,11 @@ const manrope = Manrope({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: APP_NAME,
   description: COPYRIGHT,
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1.0,
 };
 
 const RootLayout = async ({ children }: PropsWithChildren<object>) => (

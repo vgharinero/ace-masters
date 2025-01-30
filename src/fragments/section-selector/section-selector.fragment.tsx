@@ -3,6 +3,7 @@
 import { SectionTab } from '@components/section-tab';
 import { Tag } from '@components/tag';
 import { Typography } from '@components/typography';
+import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 import type { SectionSelectorHeaderProps, SectionSelectorProps } from './section-selector.types';
 
@@ -25,31 +26,33 @@ const TabsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => 
 // SectionTab receives active property, where Tag decides by its own if is selected or not
 // TODO: join behaviours
 const TagsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => (
-  <div className="flex gap-layout-02 overflow-x-auto scrollbar-none">
-    {labels.map((label, i) => (
-      <Tag key={label} selected={index === i} onSelected={() => setIndex(i)}>
-        <Typography variant="label" size="S">
-          {label}
-        </Typography>
-      </Tag>
-    ))}
+  <div>
+    <div className="flex gap-layout-02 overflow-x-auto scrollbar-none">
+      {labels.map((label, i) => (
+        <Tag key={label} selected={index === i} onSelected={() => setIndex(i)}>
+          <Typography variant="label" size="S">
+            {label}
+          </Typography>
+        </Tag>
+      ))}
+    </div>
   </div>
 );
 
 export const SectionSelector = ({ header = 'tabs', sections }: SectionSelectorProps) => {
   const [index, setIndex] = useState(0);
   const labels = sections.map((section) => section.label);
-  const memoizedContent = useMemo(() => sections[index].content, [index, sections]);
+  const content = useMemo(() => sections[index].content, [index, sections]);
 
   return (
-    <div className="flex-grow overflow-y-clip flex flex-col">
+    <div className="flex-grow min-h-0 overflow-y-clip flex flex-col gap-layout-06">
       {
         {
           tabs: <TabsHeader index={index} setIndex={setIndex} labels={labels} />,
           tags: <TagsHeader index={index} setIndex={setIndex} labels={labels} />,
         }[header]
       }
-      <section className="-mx-layout-04 px-layout-04 py-layout-06 overflow-y-auto scrollbar-none">{memoizedContent}</section>
+      <section className={clsx('flex-grow', 'flex', 'flex-col', 'overflow-y-auto', 'scrollbar-none', 'touch-pan-y')}>{content}</section>
     </div>
   );
 };
