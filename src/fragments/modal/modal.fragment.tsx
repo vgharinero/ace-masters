@@ -2,16 +2,17 @@
 
 import { Icon } from '@components/icon';
 import { clsx } from 'clsx';
-import { cloneElement, useEffect, useState } from 'react';
+import { cloneElement, lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WithModalProps } from './modal.types';
 
 let openModals = 0;
 
-export const WithModal = ({ position, animated, portal = true, showBackdrop = true, content, children, closeIcon }: WithModalProps) => {
+export const WithModal = ({ position, animated, portal = true, showBackdrop = true, content, children, closeIcon, resetOnClose = false }: WithModalProps) => {
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isBackdropVisible, setIsBackdropVisible] = useState(false);
+  const [renderKey, setRenderKey] = useState(0);
 
   useEffect(() => {
     setIsMounted(true);
@@ -20,7 +21,6 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
   const hideModal = () => {
     if (!isOpen) return;
     openModals--;
-    console.log('hide', openModals);
     setIsOpen(false);
     setIsBackdropVisible(false);
   };
@@ -28,10 +28,14 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
   const openModal = () => {
     if (isOpen) return;
     openModals++;
-    console.log('open', openModals);
     setIsBackdropVisible(true);
     setIsOpen(true);
+    if (resetOnClose) {
+      setRenderKey((prev) => prev + 1);
+    }
   };
+
+  const LazyContent = lazy(() => Promise.resolve({ default: () => (typeof content === 'function' ? content(hideModal) : content) }));
 
   const classes = clsx(
     'absolute',
@@ -72,7 +76,11 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
         onClick={hideModal}
       />
       <div className={classes} style={{ zIndex: 60 + openModals + 2 }}>
-        {typeof content === 'function' ? content(hideModal) : content}
+        <Suspense>
+          {' '}
+          {/* TODO: loading? */}
+          <LazyContent key={resetOnClose ? renderKey : undefined} />
+        </Suspense>
         {closeIcon && (
           <div className="absolute top-layout-05 right-layout-04" onClick={hideModal}>
             <Icon variant="cross" size="24" />

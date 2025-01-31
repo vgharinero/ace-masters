@@ -8,4 +8,5 @@ export type WithModalProps = {
   portal?: boolean;
   children?: ReactElement;
   content: ReactNode | ((hideModal: () => void) => ReactNode);
+  resetOnClose?: boolean;
 };

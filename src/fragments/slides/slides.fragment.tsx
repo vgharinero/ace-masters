@@ -6,7 +6,7 @@ import { clsx } from 'clsx';
 import { cloneElement, useEffect, useRef, useState } from 'react';
 import type { SlidesProps } from './slides.types';
 
-export const Slides = ({ slides, onIndexChange, parentIndex, onClick }: SlidesProps) => {
+export const Slides = ({ slides, onIndexChange, parentIndex, onClick, clearfix }: SlidesProps) => {
   const [index, setIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
   const indexRef = useRef(index);
@@ -70,7 +70,7 @@ export const Slides = ({ slides, onIndexChange, parentIndex, onClick }: SlidesPr
   };
 
   return (
-    <div className="w-full h-full max-h-full max-w-full clearfix" ref={containerRef}>
+    <div className={clsx('w-full', 'h-full', 'max-h-full', 'max-w-full', clearfix ? 'clearfix' : 'overflow-hidden')} ref={containerRef}>
       <animated.div {...bind()} className="flex h-full touch-pan-y gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">

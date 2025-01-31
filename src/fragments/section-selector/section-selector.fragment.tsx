@@ -3,9 +3,9 @@
 import { SectionTab } from '@components/section-tab';
 import { Tag } from '@components/tag';
 import { Typography } from '@components/typography';
-import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import type { SectionSelectorHeaderProps, SectionSelectorProps } from './section-selector.types';
+import { LoadingContent } from '@contexts/loading';
 
 const TabsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => (
   <div className="relative flex -mx-layout-04 border-b-width-m text-content-mid">
@@ -42,7 +42,10 @@ const TagsHeader = ({ index, setIndex, labels }: SectionSelectorHeaderProps) => 
 export const SectionSelector = ({ header = 'tabs', sections }: SectionSelectorProps) => {
   const [index, setIndex] = useState(0);
   const labels = sections.map((section) => section.label);
-  const content = useMemo(() => sections[index].content, [index, sections]);
+
+  const LazyContent = useMemo(() => {
+    return lazy(() => Promise.resolve({ default: () => sections[index].content }));
+  }, [index, sections]);
 
   return (
     <div className="flex-grow min-h-0 overflow-y-clip flex flex-col gap-layout-06">
@@ -52,7 +55,11 @@ export const SectionSelector = ({ header = 'tabs', sections }: SectionSelectorPr
           tags: <TagsHeader index={index} setIndex={setIndex} labels={labels} />,
         }[header]
       }
-      <section className={clsx('flex-grow', 'flex', 'flex-col', 'overflow-y-auto', 'scrollbar-none', 'touch-pan-y')}>{content}</section>
+      <section className="flex-grow flex flex-col overflow-y-auto scrollbar-none touch-pan-y">
+        <Suspense fallback={<LoadingContent />}>
+          <LazyContent />
+        </Suspense>
+      </section>
     </div>
   );
 };

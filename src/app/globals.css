@@ -153,10 +153,14 @@ a {
 
 .clearfix:before,
 .clearfix:after {
-    content: ".";    
-    display: block;    
-    height: 0;    
-    overflow: hidden; 
+  content: '.';
+  display: block;
+  height: 0;
+  overflow: hidden;
 }
-.clearfix:after { clear: both; }
-.clearfix { zoom: 1; } /* IE < 8 */
+.clearfix:after {
+  clear: both;
+}
+.clearfix {
+  zoom: 1;
+} /* IE < 8 */

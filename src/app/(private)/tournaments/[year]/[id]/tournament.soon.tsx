@@ -1,5 +1,5 @@
 import { Button } from '@components/button';
-import { select } from '@firebase/firestore/server';
+import { get, select } from '@firebase/firestore/server';
 import { WithModal } from '@fragments/modal';
 import { Votes } from '@fragments/votes';
 import type { ReactNode } from 'react';
@@ -11,16 +11,24 @@ export const TournamentSoon = async ({ tid, uid, year, title, subtitle }: { tid:
     return null;
   }
 
+  const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
+    id: tid,
+    winner: {},
+    finalist: {},
+    semifinalists: {},
+  };
+
   return (
     <div className="w-full flex flex-col items-center gap-layout-08">
-      <Votes tid={tid} uid={uid} year={year} />
+      <Votes uid={uid} votes={votes} />
       <WithModal
         position={['top-0']}
         animated="bottom_top"
-        content={<VoteForm tid={tid} year={year} title={title} subtitle={subtitle} players={tournament.players} />}
+        content={<VoteForm tid={tid} year={year} title={title} subtitle={subtitle} players={tournament.players} votes={votes} />}
         closeIcon
+        resetOnClose
       >
-        <Button label="Comenzar votación" width="hug" />
+        <Button label={votes ? 'Editar votación' : 'Comenzar votación'} width="hug" />
       </WithModal>
     </div>
   );

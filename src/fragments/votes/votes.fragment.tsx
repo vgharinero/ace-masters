@@ -1,19 +1,25 @@
 import { Typography } from '@components/typography';
 import { ComparedVote, Vote } from '@components/vote';
 import { getDecodedToken } from '@firebase/auth/server';
+import type { Votes as TVotes } from '@firebase/firestore/dto';
 import { get, select } from '@firebase/firestore/server';
 import { CompactVotes } from '@fragments/votes/votes.compact';
-import type { VotesProps } from './votes.types';
+import { isWithoutVotes, type VotesProps } from './votes.types';
 
-export const ComparedVotes = async ({ tid, year, uid }: VotesProps) => {
-  const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
-    id: tid,
-    winner: {},
-    finalist: {},
-    semifinalists: {},
-  };
+export const ComparedVotes = async (props: VotesProps) => {
+  let votes: TVotes;
+  if (isWithoutVotes(props)) {
+    votes = (await get(`users/${props.uid}/votes/${props.year}/tour`, props.tid)) ?? {
+      id: props.tid,
+      winner: {},
+      finalist: {},
+      semifinalists: {},
+    };
+  } else {
+    votes = props.votes;
+  }
 
-  const user = await select('users', uid, ['nickname']);
+  const user = await select('users', props.uid, ['nickname']);
 
   return (
     <div className="flex flex-col gap-layout-03 overflow-y-clip min-h-0">
@@ -34,20 +40,25 @@ export const ComparedVotes = async ({ tid, year, uid }: VotesProps) => {
   );
 };
 
-export const Votes = async ({ tid, year, uid, compact }: VotesProps) => {
-  const votes = (await get(`users/${uid}/votes/${year}/tour`, tid)) ?? {
-    id: tid,
-    winner: {},
-    finalist: {},
-    semifinalists: {},
-  };
+export const Votes = async (props: VotesProps) => {
+  let votes: TVotes;
+  if (isWithoutVotes(props)) {
+    votes = (await get(`users/${props.uid}/votes/${props.year}/tour`, props.tid)) ?? {
+      id: props.tid,
+      winner: {},
+      finalist: {},
+      semifinalists: {},
+    };
+  } else {
+    votes = props.votes;
+  }
 
   let name;
   const { uid: userUid } = await getDecodedToken();
-  if (uid === userUid) {
+  if (props.uid === userUid) {
     name = 'Mis votaciones';
   } else {
-    const user = await select('users', uid, ['nickname']);
+    const user = await select('users', props.uid, ['nickname']);
     name = user?.nickname;
   }
 
@@ -73,5 +84,5 @@ export const Votes = async ({ tid, year, uid, compact }: VotesProps) => {
     </div>
   );
 
-  return compact ? <CompactVotes>{content}</CompactVotes> : <div className="w-full rounded-m border-width-m border-low">{content}</div>;
+  return props.compact ? <CompactVotes>{content}</CompactVotes> : <div className="w-full rounded-m border-width-m border-low">{content}</div>;
 };
