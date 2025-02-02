@@ -28,7 +28,7 @@ export const TournamentSoon = async ({ tid, uid, year, title, subtitle }: { tid:
         closeIcon
         resetOnClose
       >
-        <Button label={votes ? 'Editar votación' : 'Comenzar votación'} width="hug" />
+        <Button label={votes.winner.draw_name ? 'Editar votación' : 'Comenzar votación'} width="hug" />
       </WithModal>
     </div>
   );
