@@ -10,15 +10,17 @@ export const WallSection = async ({ owner, nickname, viewer }: { owner: string; 
   const messagesByDate = Object.groupBy(messages, (t) => t.timestamp);
 
   return (
-    <div className="flex flex-col gap-layout-06">
+    <div className="flex flex-col gap-layout-06 mb-[95px]">
       {messages.length === 0 || !messagesByDate ? (
         <Typography>
           {otherUserProfile ? 'Aún no tiene' : 'No tienes'} ningún mensaje en {otherUserProfile ? 'su' : 'tu'} muro
         </Typography>
       ) : (
-        entries(messagesByDate).map(([timestamp, messages]) => (
-          <MessageGroup key={timestamp} viewer={viewer} timestamp={timestamp} messages={messages} interactable={!otherUserProfile} />
-        ))
+        entries(messagesByDate)
+          .sort(([timestampA], [timestampB]) => timestampB - timestampA)
+          .map(([timestamp, messages]) => (
+            <MessageGroup key={timestamp} viewer={viewer} timestamp={timestamp} messages={messages} interactable={!otherUserProfile} />
+          ))
       )}
       {otherUserProfile && (
         <footer className="absolute inset-x-0 bottom-0 bg-background-base px-layout-04 py-layout-03 border-t-width-m border-low">

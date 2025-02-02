@@ -4,6 +4,8 @@ import { getAll } from '@firebase/firestore/server';
 import { TournamentGroup } from '@fragments/tournament-group';
 import { ScrollHandler } from './home.client';
 
+export const dynamic = 'force-dynamic';
+
 const Home = async () => {
   // TODO: improve using select all (players may be too big, increase payload size)
   const tournaments = await getAll('tournaments/2025/tour');
@@ -17,7 +19,7 @@ const Home = async () => {
         {live && <TournamentGroup label="LIVE" tournaments={live} state="live" />}
         {soon && <TournamentGroup label="Ready para votar" tournaments={soon} state="soon" />}
         {next && <TournamentGroup label="Next up" tournaments={next} state="next" />}
-        <ScrollHandler targetId="LIVE" />
+        <ScrollHandler targetIds={['LIVE', 'Ready para votar', 'Next up']} />
       </div>
     </div>
   );

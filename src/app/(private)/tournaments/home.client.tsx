@@ -2,14 +2,17 @@
 
 import { useEffect } from 'react';
 
-export const ScrollHandler = ({ targetId }: { targetId: string }) => {
+export const ScrollHandler = ({ targetIds }: { targetIds: string[] }) => {
   useEffect(() => {
-    // Automatically scroll when component mounts or trigger changes if trigger is set
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView();
+    for (let i = 0; i < targetIds.length; i++) {
+      // Automatically scroll when component mounts or trigger changes if trigger is set
+      const element = document.getElementById(targetIds[i]);
+      if (element) {
+        element.scrollIntoView();
+        break;
+      }
     }
-  }, [targetId]);
+  }, [targetIds]);
 
   return null; // No UI needed
 };
