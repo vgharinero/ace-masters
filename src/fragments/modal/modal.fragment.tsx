@@ -2,7 +2,7 @@
 
 import { Icon } from '@components/icon';
 import { clsx } from 'clsx';
-import { cloneElement, lazy, Suspense, useEffect, useState } from 'react';
+import { cloneElement, Fragment, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { WithModalProps } from './modal.types';
 
@@ -34,8 +34,6 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
       setRenderKey((prev) => prev + 1);
     }
   };
-
-  const LazyContent = lazy(() => Promise.resolve({ default: () => (typeof content === 'function' ? content(hideModal) : content) }));
 
   const classes = clsx(
     'absolute',
@@ -76,11 +74,7 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
         onClick={hideModal}
       />
       <div className={classes} style={{ zIndex: 60 + openModals + 2 }}>
-        <Suspense>
-          {' '}
-          {/* TODO: loading? */}
-          <LazyContent key={resetOnClose ? renderKey : undefined} />
-        </Suspense>
+        <Fragment key={resetOnClose ? renderKey : undefined}>{typeof content === 'function' ? content(hideModal) : content}</Fragment>
         {closeIcon && (
           <div className="absolute top-layout-05 right-layout-04" onClick={hideModal}>
             <Icon variant="cross" size="24" />

@@ -157,7 +157,19 @@ export const VoteForm = ({
                         label="Paso mazo"
                         variant="secondary"
                         width="fill"
-                        onClick={() => {
+                        onClick={async () => {
+                          if (index === 3 && values) {
+                            await bindedVoteTournament({
+                              winnerDrawName: values.winnerDrawName!,
+                              winnerNickname: values.winnerNickname,
+                              finalistDrawName: values.finalistDrawName!,
+                              finalistNickname: values.finalistNickname,
+                              semifinalist1DrawName: values.semifinalist1DrawName!,
+                              semifinalist1Nickname: values.semifinalist1Nickname,
+                              semifinalist2DrawName: values.semifinalist2DrawName!,
+                              semifinalist2Nickname: values.semifinalist2Nickname,
+                            });
+                          }
                           hideModal();
                           setIndex((index) => index + 1);
                         }}
