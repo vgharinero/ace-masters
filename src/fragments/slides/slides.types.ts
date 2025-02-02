@@ -5,4 +5,5 @@ export type SlidesProps = {
   onIndexChange?: (index: number) => void;
   parentIndex?: number;
   onClick?: () => void;
+  clearfix?: boolean;
 };

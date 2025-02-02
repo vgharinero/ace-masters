@@ -84,6 +84,6 @@ export const getTournamentState = ({ end, start, players }: Pick<Tournament, 'en
 
   if (end < now) return 'old';
   else if (start < now) return 'live';
-  else if (players) return 'soon';
+  else if (players !== undefined) return 'soon';
   return 'next';
 };

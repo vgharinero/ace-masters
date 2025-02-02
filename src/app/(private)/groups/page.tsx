@@ -64,7 +64,7 @@ const GroupsPage = async () => {
     <GroupsEmptyState key="empty-state" />,
   ];
 
-  return <Slides slides={slides} />;
+  return <Slides slides={slides} clearfix />;
 };
 
 export default GroupsPage;

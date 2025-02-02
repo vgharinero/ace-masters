@@ -11,11 +11,11 @@ export const reactMessageSchema = z.object({ messageId: z.string(), reaction: z.
 
 export const voteTournamentSchema = z.object({
   winnerDrawName: z.string(),
-  winnerNickname: z.string(),
+  winnerNickname: z.string().optional(),
   finalistDrawName: z.string(),
-  finalistNickname: z.string(),
+  finalistNickname: z.string().optional(),
   semifinalist1DrawName: z.string(),
-  semifinalist1Nickname: z.string(),
+  semifinalist1Nickname: z.string().optional(),
   semifinalist2DrawName: z.string(),
-  semifinalist2Nickname: z.string(),
+  semifinalist2Nickname: z.string().optional(),
 });

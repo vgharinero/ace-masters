@@ -20,12 +20,16 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
   schema,
   inputs,
   render,
+  defaultValues,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
   const router = useRouter();
   const { showLoading, hideLoading } = useLoading();
-  const [formValues, setFormValues] = useState<DeepPartial<Infer<S>>>();
+  const [formValues, setFormValues] = useState<DeepPartial<Infer<S>>>(defaultValues ?? ({} as never));
 
   const { form, handleSubmitWithAction, resetFormAndAction } = useHookFormAction(action, zodResolver(schema), {
+    formProps: {
+      defaultValues,
+    },
     actionProps: {
       onError: (err) => {
         console.log(err);

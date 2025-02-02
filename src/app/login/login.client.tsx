@@ -13,5 +13,5 @@ export const LoginClient = () => {
     redirectAfterLogin();
   });
 
-  return <Button label="Iniciar sesión con Google" onClick={handleLogin} disabled={isLoginLoading} />;
+  return <Button label="Iniciar sesión con Google" onClick={handleLogin} disabled={isLoginLoading} width="fill" />;
 };

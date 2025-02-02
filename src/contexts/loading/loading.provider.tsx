@@ -2,7 +2,7 @@
 
 import { useState, type FC, type PropsWithChildren } from 'react';
 import { LoadingContext } from './loading.context';
-import { Loading } from './loading.fragment';
+import { LoadingFragment } from './loading.fragment';
 
 export const LoadingProvider: FC<PropsWithChildren> = ({ children }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -21,7 +21,7 @@ export const LoadingProvider: FC<PropsWithChildren> = ({ children }) => {
   return (
     <LoadingContext.Provider value={{ showLoading, hideLoading }}>
       {children}
-      <Loading isVisible={isVisible} />
+      <LoadingFragment isVisible={isVisible} />
     </LoadingContext.Provider>
   );
 };
