@@ -32,6 +32,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.emulator
+
+# firebase emulators
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
 
 # vercel
 .vercel

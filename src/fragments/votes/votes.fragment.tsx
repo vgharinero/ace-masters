@@ -1,10 +1,13 @@
 import { Typography } from '@components/typography';
 import { ComparedVote, Vote } from '@components/vote';
 import { getDecodedToken } from '@firebase/auth/server';
-import type { Votes as TVotes } from '@firebase/firestore/dto';
+import type { Vote as TVote, Votes as TVotes } from '@firebase/firestore/dto';
 import { get, select } from '@firebase/firestore/server';
 import { CompactVotes } from '@fragments/votes/votes.compact';
 import { isWithoutVotes, type VotesProps } from './votes.types';
+
+/** Aces and double faults are optional: older predictions and tournaments without statistics do not have them. */
+const hasPick = (vote?: TVote): vote is TVote => vote?.draw_name !== undefined || vote?.actual !== undefined;
 
 export const ComparedVotes = async (props: VotesProps) => {
   let votes: TVotes;
@@ -35,6 +38,8 @@ export const ComparedVotes = async (props: VotesProps) => {
         <ComparedVote header="Ganador" vote={votes.winner} />
         <ComparedVote header="Finalista" vote={votes.finalist} />
         <ComparedVote header="Semifinalistas" vote={votes.semifinalists} />
+        {hasPick(votes.most_aces) && <ComparedVote header="Más aces" vote={votes.most_aces} />}
+        {hasPick(votes.most_double_faults) && <ComparedVote header="Más dobles faltas" vote={votes.most_double_faults} />}
       </div>
     </div>
   );
@@ -82,6 +87,9 @@ export const Votes = async (props: VotesProps) => {
         <Vote header="Ganador" vote={votes.winner} />
         <Vote header="Finalista" vote={votes.finalist} />
         <Vote header="Semifinalistas" vote={votes.semifinalists} />
+        {/* An empty prediction lists every category, as in the design */}
+        {(hasPick(votes.most_aces) || !votes.winner.draw_name) && <Vote header="Más aces" vote={votes.most_aces ?? {}} />}
+        {(hasPick(votes.most_double_faults) || !votes.winner.draw_name) && <Vote header="Más dobles faltas" vote={votes.most_double_faults ?? {}} />}
       </div>
     </div>
   );

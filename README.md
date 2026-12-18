@@ -17,15 +17,17 @@ Each tournament moves through four states, derived from its dates and whether th
 | `live` | In progress                            | Picks are locked; see your picks and your friends' picks   |
 | `old`  | Finished                               | Compare your picks with the actual results and your points |
 
-**Scoring.** A correct winner is worth 3 points, a correct finalist 2, and each correct semifinalist 1. That base is multiplied by the tournament category:
+**Scoring.** A correct winner is worth 3 points, a correct finalist 2, and each correct semifinalist 1. Two optional extra picks, the player with the most aces and the one with the most double faults, are worth 1 each. That base is multiplied by the tournament category:
 
 | ATP 250 | ATP 500 | Masters 1000 | Grand Slam | Olympics | ATP Finals |
 | :-----: | :-----: | :----------: | :--------: | :------: | :--------: |
 |   ×1    |   ×2    |      ×3      |     ×4     |    ×4    |     ×5     |
 
-A perfect Grand Slam is worth 28 points. A perfect ATP 250, 7.
+A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A perfect ATP 250, 7 or 9.
 
-**Groups.** Anyone can create a group and invite friends by sharing its ID. Each group has its own leaderboard, and a player can be in several groups.
+**Groups.** Anyone can create a group and invite friends by sharing its ID. Each group has its own leaderboard, and a player can be in several groups. Whoever leads a group can pin a message for the rest, and achievements (most Italians picked, most first round exits…) go to whoever holds the record in the group.
+
+**Reminders.** Players can turn on push notifications, and get one when the voting of a tournament closes in less than four hours and they have not voted yet.
 
 **Profiles.** Every player has a profile with their prediction history and a wall where friends can leave messages, which the owner can react to with an emoji.
 
@@ -75,10 +77,11 @@ const user = await select('users', uid, ['nickname', 'groups']); // { nickname: 
 
 ```
 tournaments/{season}/tour/{tournamentId}    name, dates (UTC), surface, category, players[], results
-users/{uid}                                 nickname, avatar, groups[]
+users/{uid}                                 nickname, avatar, groups[], stats, fcmTokens[]
 users/{uid}/votes/{season}/tour/{id}        picks, actual results and points per pick
 users/{uid}/messages/{messageId}            wall messages and reactions
-groups/{groupId}                            name, owner, members: { uid: points }
+groups/{groupId}                            name, owner, members: { uid: points }, leaderMessage
+reminders/{season}_{tournamentId}           users already reminded to vote
 ```
 
 Tournament start and end times are stored in UTC, converted from the local time of the host city, so voting closes at local midnight of the first day, wherever the tournament is played.
@@ -103,6 +106,8 @@ src/
 └── middleware.ts  Session validation and redirects
 scripts/
 ├── score-tournament.mjs   Scores a finished tournament
+├── notify-voting-closes.mjs  Reminds who has not voted
+├── seed-emulator.mjs      Demo data for the local emulators
 └── new.js                 Component and fragment generator
 ```
 
@@ -120,6 +125,20 @@ The variables are described in [`.env.example`](.env.example). To load tournamen
 
 ```bash
 npm run score -- 2025 339    # season and tournament ID
+```
+
+ace-scout does not collect match statistics, so the most aces, most double faults and first round losers are passed by hand: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
+
+To send the voting reminders, add the Web Push key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` and run `npm run notify` on a schedule, every hour for example.
+
+### Without a Firebase project
+
+`npm run dev:local` starts the Firebase Auth and Firestore emulators, fills them with demo users, groups and tournaments from [`scripts/seed-emulator.mjs`](scripts/seed-emulator.mjs), and then the app. It only needs Java 21 or later for the emulators. Sign in with any of the demo users from the emulator's Google popup, and open the emulator UI at http://127.0.0.1:4000 to look at the data. The seed is reset on every start.
+
+```bash
+npm run dev:local
+npm run score:local -- 2026 madrid --most-aces "G. Mpetshi Perricard"  # score a demo tournament again
+npm run notify:local                                                  # who would get a reminder
 ```
 
 ## Stack

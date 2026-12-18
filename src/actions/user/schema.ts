@@ -18,4 +18,10 @@ export const voteTournamentSchema = z.object({
   semifinalist1Nickname: z.string().optional(),
   semifinalist2DrawName: z.string(),
   semifinalist2Nickname: z.string().optional(),
+  mostAcesDrawName: z.string().optional(),
+  mostDoubleFaultsDrawName: z.string().optional(),
+});
+
+export const saveNotificationsTokenSchema = z.object({
+  token: z.string().min(1),
 });

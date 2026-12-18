@@ -1,6 +1,7 @@
 'use server';
 
-import { joinGroupSchema, leaveGroupSchema, newGroupSchema, removeGroupSchema, updateGroupSchema } from '@actions/group/schema';
+import { joinGroupSchema, leaderMessageSchema, leaveGroupSchema, newGroupSchema, removeGroupSchema, updateGroupSchema } from '@actions/group/schema';
+import { getLeader } from '@firebase/firestore/dto';
 import { add, exists, getFresh, remove, update } from '@firebase/firestore/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { returnValidationErrors } from 'next-safe-action';
@@ -97,5 +98,18 @@ export const updateGroup = authActionClient
     if (group.owner !== uid) throw new Error('Only the group owner can edit it');
 
     await update('groups', groupId, { name: groupName });
+    revalidateTag(`groups:${groupId}`);
+  });
+
+export const setLeaderMessage = authActionClient
+  .metadata({ name: 'SetLeaderMessage' })
+  .schema(leaderMessageSchema)
+  .bindArgsSchemas<[groupId: z.ZodString]>([z.string()])
+  .action(async ({ parsedInput: { content }, bindArgsParsedInputs: [groupId], ctx: { uid } }) => {
+    const group = await getFresh('groups', groupId);
+    if (!group) throw new Error('Group ID does not exist');
+    if (getLeader(group.members) !== uid) throw new Error('Only the leader of the classification can write the message');
+
+    await update('groups', groupId, { leaderMessage: content ? { uid, content } : FieldValue.delete() });
     revalidateTag(`groups:${groupId}`);
   });

@@ -5,11 +5,13 @@ import { voteTournamentSchema } from '@actions/user/schema';
 import { Button } from '@components/button';
 import { Typography } from '@components/typography';
 import type { TournamentPlayer, Votes } from '@firebase/firestore/dto';
+import type { Infer } from 'next-safe-action/adapters/types';
+import type { DeepPartial } from 'react-hook-form';
 import { Form, FormWrapper } from '@fragments/form';
 import { WithModal } from '@fragments/modal';
 import { Slides } from '@fragments/slides';
 import clsx from 'clsx';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 const DoneSlide = () => (
   <div className="w-full h-full flex flex-col justify-center items-center">
@@ -26,6 +28,17 @@ const DoneSlide = () => (
       Listo, gracias titán
     </Typography>
   </div>
+);
+
+type VoteValues = DeepPartial<Infer<typeof voteTournamentSchema>>;
+
+/** Picks that open the nickname sheet. The ones after them (aces, double faults) move on as soon as a player is chosen. */
+const NICKNAMED_PICKS = 4;
+const TOTAL_PICKS = 6;
+
+/** Opens the nickname sheet (the `onClick` that `WithModal` injects) only for the first picks. */
+const PickSlides = ({ index, onClick, onPick, ...props }: { index: number; onPick: () => void } & ComponentProps<typeof Slides>) => (
+  <Slides {...props} onClick={() => (index < NICKNAMED_PICKS ? onClick?.() : onPick())} />
 );
 
 export const VoteForm = ({
@@ -62,9 +75,32 @@ export const VoteForm = ({
 
   const getPlayerFlag = (draw_name?: string) => players.find((p) => p.draw_name === draw_name)?.flag;
 
+  // The latest values, read after a click: the radio's change event lands right after it
+  const valuesRef = useRef<VoteValues>(undefined);
+  const submitVotes = async (values?: VoteValues) => {
+    if (!values) return;
+    await bindedVoteTournament({
+      winnerDrawName: values.winnerDrawName!,
+      winnerNickname: values.winnerNickname,
+      finalistDrawName: values.finalistDrawName!,
+      finalistNickname: values.finalistNickname,
+      semifinalist1DrawName: values.semifinalist1DrawName!,
+      semifinalist1Nickname: values.semifinalist1Nickname,
+      semifinalist2DrawName: values.semifinalist2DrawName!,
+      semifinalist2Nickname: values.semifinalist2Nickname,
+      mostAcesDrawName: values.mostAcesDrawName,
+      mostDoubleFaultsDrawName: values.mostDoubleFaultsDrawName,
+    });
+  };
+  const handlePick = () =>
+    setTimeout(async () => {
+      if (index === TOTAL_PICKS - 1) await submitVotes(valuesRef.current);
+      setIndex((index) => index + 1);
+    }, 50);
+
   return (
     <FormWrapper title={title} subtitle={subtitle}>
-      {index < 4 ? (
+      {index < TOTAL_PICKS ? (
         <Form
           action={bindedVoteTournament}
           schema={voteTournamentSchema}
@@ -77,6 +113,8 @@ export const VoteForm = ({
             { name: 'semifinalist1Nickname', label: 'Ponle un apodo', placeholder: 'Apodo del primer semifinalista' },
             { name: 'semifinalist2DrawName', label: '¿Quién será el otro semifinalista?', placeholder: '', options },
             { name: 'semifinalist2Nickname', label: 'Ponle un apodo', placeholder: 'Apodo del segundo semifinalista' },
+            { name: 'mostAcesDrawName', label: '¿Quién hará más Aces?', options },
+            { name: 'mostDoubleFaultsDrawName', label: '¿Quién hará más dobles faltas?', options },
           ]}
           defaultValues={
             votes
@@ -89,6 +127,8 @@ export const VoteForm = ({
                   semifinalist1Nickname: votes.semifinalists.nickname_1,
                   semifinalist2DrawName: votes.semifinalists.draw_name_2,
                   semifinalist2Nickname: votes.semifinalists.nickname_2,
+                  mostAcesDrawName: votes.most_aces?.draw_name,
+                  mostDoubleFaultsDrawName: votes.most_double_faults?.draw_name,
                 }
               : undefined
           }
@@ -102,9 +142,12 @@ export const VoteForm = ({
               semifinalist1Nickname,
               semifinalist2DrawName,
               semifinalist2Nickname,
+              mostAcesDrawName,
+              mostDoubleFaultsDrawName,
             },
             values,
           ) => {
+            valuesRef.current = values;
             return (
               <WithModal
                 position={['bottom-0']}
@@ -136,19 +179,7 @@ export const VoteForm = ({
                       <Button
                         label="Continuar"
                         width="fill"
-                        onClick={async () => {
-                          if (index === 3 && values) {
-                            await bindedVoteTournament({
-                              winnerDrawName: values.winnerDrawName!,
-                              winnerNickname: values.winnerNickname,
-                              finalistDrawName: values.finalistDrawName!,
-                              finalistNickname: values.finalistNickname,
-                              semifinalist1DrawName: values.semifinalist1DrawName!,
-                              semifinalist1Nickname: values.semifinalist1Nickname,
-                              semifinalist2DrawName: values.semifinalist2DrawName!,
-                              semifinalist2Nickname: values.semifinalist2Nickname,
-                            });
-                          }
+                        onClick={() => {
                           hideModal();
                           setIndex((index) => index + 1);
                         }}
@@ -157,19 +188,7 @@ export const VoteForm = ({
                         label="Paso mazo"
                         variant="secondary"
                         width="fill"
-                        onClick={async () => {
-                          if (index === 3 && values) {
-                            await bindedVoteTournament({
-                              winnerDrawName: values.winnerDrawName!,
-                              winnerNickname: values.winnerNickname,
-                              finalistDrawName: values.finalistDrawName!,
-                              finalistNickname: values.finalistNickname,
-                              semifinalist1DrawName: values.semifinalist1DrawName!,
-                              semifinalist1Nickname: values.semifinalist1Nickname,
-                              semifinalist2DrawName: values.semifinalist2DrawName!,
-                              semifinalist2Nickname: values.semifinalist2Nickname,
-                            });
-                          }
+                        onClick={() => {
                           hideModal();
                           setIndex((index) => index + 1);
                         }}
@@ -178,8 +197,10 @@ export const VoteForm = ({
                   </div>
                 )}
               >
-                <Slides
-                  slides={[winnerDrawName, finalistDrawName, semifinalist1DrawName, semifinalist2DrawName]}
+                <PickSlides
+                  index={index}
+                  onPick={handlePick}
+                  slides={[winnerDrawName, finalistDrawName, semifinalist1DrawName, semifinalist2DrawName, mostAcesDrawName, mostDoubleFaultsDrawName]}
                   onIndexChange={setIndex}
                   parentIndex={index}
                 />

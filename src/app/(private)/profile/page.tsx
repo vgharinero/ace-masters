@@ -6,6 +6,7 @@ import { select } from '@firebase/firestore/server';
 import { SectionSelector } from '@fragments/section-selector';
 import { AchievementsSection } from './achievements.section';
 import { ProfileMenu } from './profile.menu';
+import { ProfileStats } from './profile.stats';
 import { VotesSections } from './votes.section';
 import { WallSection } from './wall.section';
 
@@ -35,10 +36,11 @@ const ProfilePage = async ({ uid }: { uid: string }) => {
         </div>
         {!otherUserProfile && <ProfileMenu />}
       </div>
+      {otherUserProfile && <ProfileStats uid={uid} viewer={decodedUid} />}
       <SectionSelector
         sections={[
           { label: 'Muro', content: <WallSection owner={uid} nickname={user.nickname} viewer={decodedUid} /> },
-          { label: 'Logros', content: <AchievementsSection /> },
+          { label: 'Logros', content: <AchievementsSection uid={uid} /> },
           { label: 'Votaciones', content: <VotesSections uid={uid} own={!otherUserProfile} /> },
         ]}
       />

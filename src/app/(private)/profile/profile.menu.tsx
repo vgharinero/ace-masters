@@ -1,17 +1,46 @@
 'use client';
 
-import { updateNickname } from '@actions/user/index';
+import { saveNotificationsToken, updateNickname } from '@actions/user/index';
 import { updateNicknameSchema } from '@actions/user/schema';
 import { SubmitButton } from '@components/button';
 import { useLoading } from '@contexts/loading';
 import { logout } from '@firebase/auth/client';
+import { getNotificationsStatus, getNotificationsToken, type NotificationsStatus } from '@firebase/messaging/client';
 import { DropdownMenu } from '@fragments/dropdown-menu';
 import { Form, FormWrapper } from '@fragments/form';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export const ProfileMenu = () => {
   const { showLoading, hideLoading } = useLoading();
   const router = useRouter();
+
+  const [notifications, setNotifications] = useState<NotificationsStatus>('unsupported');
+
+  useEffect(() => {
+    getNotificationsStatus().then(async (status) => {
+      setNotifications(status);
+      // FCM rotates tokens: refresh it on every visit once the user has said yes
+      if (status !== 'granted') return;
+      const token = await getNotificationsToken();
+      if (token) await saveNotificationsToken({ token });
+    });
+  }, []);
+
+  const handleNotifications = async () => {
+    if (notifications === 'denied') {
+      alert('Tienes las notificaciones bloqueadas. Actívalas en los ajustes del navegador para esta web.');
+      return;
+    }
+
+    showLoading();
+    const token = await getNotificationsToken().catch(() => undefined);
+    if (token) await saveNotificationsToken({ token });
+    setNotifications(await getNotificationsStatus());
+    hideLoading();
+
+    if (!token) alert('No hemos podido activar las notificaciones en este navegador.');
+  };
 
   const handleLogout = async () => {
     showLoading();
@@ -46,6 +75,8 @@ export const ProfileMenu = () => {
             ),
           },
         },
+        // Unsupported covers browsers without push and deployments without a VAPID key
+        ...(notifications === 'default' || notifications === 'denied' ? [{ label: 'Activar notificaciones', onClick: handleNotifications }] : []),
         { label: 'Cerrar sesión', color: 'text-danger-high', onClick: handleLogout },
       ]}
     />
