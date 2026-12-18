@@ -6,6 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
+    "score": "node --env-file-if-exists=.env.local scripts/score-tournament.mjs",
     "lint": "next lint",
     "format": "prettier --check './**/*.{js,jsx,ts,tsx,css,scss,md,json}' --config ./.prettierrc",
     "format:fix": "prettier --write './**/*.{js,jsx,ts,tsx,css,scss,md,json}' --config ./.prettierrc",
