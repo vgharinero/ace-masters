@@ -5,7 +5,7 @@ import { buildServerLogger } from '@shared/logger';
 import { tokensToUser } from '@shared/user';
 import { getTokens } from 'next-firebase-auth-edge';
 import { createSafeActionClient, DEFAULT_SERVER_ERROR_MESSAGE } from 'next-safe-action';
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import { z } from 'zod';
 
 const actionClient = createSafeActionClient({
@@ -33,7 +33,7 @@ const actionClient = createSafeActionClient({
 });
 
 export const authActionClient = actionClient.use(async ({ next }) => {
-  const tokens = await getTokens(await cookies(), { ...authConfig, headers: await headers() });
+  const tokens = await getTokens(await cookies(), authConfig);
   const serverUser = tokens ? tokensToUser(tokens) : null;
 
   if (!serverUser || !serverUser.uid) {
