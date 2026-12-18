@@ -1,7 +1,7 @@
 'use server';
 
 import { joinGroupSchema, newGroupSchema, removeGroupSchema } from '@actions/group/schema';
-import { add, exists, remove, update } from '@firebase/firestore/server';
+import { add, exists, getFresh, remove, update } from '@firebase/firestore/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { returnValidationErrors } from 'next-safe-action';
 import { revalidateTag } from 'next/cache';
@@ -43,15 +43,22 @@ export const removeGroup = authActionClient
   .metadata({ name: 'RemoveGroup' })
   .schema(removeGroupSchema)
   .action(async ({ parsedInput: { groupId }, ctx: { uid } }) => {
-    if (!(await exists('groups', groupId)))
+    const group = await getFresh('groups', groupId);
+    if (!group)
       returnValidationErrors(removeGroupSchema, {
         groupId: {
           _errors: ['Group ID does not exist'],
         },
       });
 
-    await remove('groups', groupId);
+    if (group.owner !== uid) throw new Error('Only the group owner can remove it');
 
-    await update('users', uid, { groups: FieldValue.arrayRemove(groupId) });
-    revalidateTag(`users:${uid}`);
+    await remove('groups', groupId);
+    revalidateTag(`groups:${groupId}`);
+
+    // Detach the group from every member, not only from the owner
+    for (const memberId of Object.keys(group.members)) {
+      await update('users', memberId, { groups: FieldValue.arrayRemove(groupId) });
+      revalidateTag(`users:${memberId}`);
+    }
   });

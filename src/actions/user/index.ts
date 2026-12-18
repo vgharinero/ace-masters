@@ -1,7 +1,8 @@
 'use server';
 
 import { authActionClient, limiter } from '@actions/safe-action';
-import { add, exists, set, update } from '@firebase/firestore/server';
+import { getTournamentState } from '@firebase/firestore/dto';
+import { add, exists, getFresh, set, update } from '@firebase/firestore/server';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { newUserSchema, publishMessageSchema, reactMessageSchema, updateNicknameSchema, voteTournamentSchema } from './schema';
@@ -75,6 +76,14 @@ export const voteTournament = authActionClient
       bindArgsParsedInputs: [tid, year],
       ctx: { uid },
     }) => {
+      // Votes are only accepted while the draw is out and the tournament has not started yet
+      const tournament = await getFresh(`tournaments/${year}/tour`, tid);
+      if (!tournament || getTournamentState(tournament) !== 'soon') throw new Error('Voting is closed for this tournament');
+
+      const drawNames = new Set(tournament.players?.map((player) => player.draw_name));
+      const picks = [winnerDrawName, finalistDrawName, semifinalist1DrawName, semifinalist2DrawName];
+      if (!picks.every((pick) => drawNames.has(pick))) throw new Error('Votes must reference players in the draw');
+
       await set(`users/${uid}/votes/${year}/tour`, tid, {
         id: tid,
         winner: { draw_name: winnerDrawName, nickname: winnerNickname },

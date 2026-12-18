@@ -135,6 +135,13 @@ export const selectAll = async <R extends Route, K extends Extract<keyof RouteMa
   )(route, fields);
 };
 
+/** Uncached read, for authorization checks that must not rely on stale data. */
+export const getFresh = async <R extends Route>(route: R, id: string): Promise<Optional<RouteMapping<R>>> => {
+  log(`Getting (uncached) ${route}/${id}`);
+  const docSnapshot = await getFirestoreInstance().collection(route).doc(id).get();
+  return docSnapshot.exists ? (docSnapshot.data() as RouteMapping<R>) : undefined;
+};
+
 export const exists = async <R extends Route>(route: R, id: string): Promise<boolean> => {
   const ref = getFirestoreInstance().collection(route).doc(id);
   const docSnapshot = await ref.get();
