@@ -119,7 +119,7 @@ npm run dev
 The variables are described in [`.env.example`](.env.example). To load tournaments, run [ace-scout](https://github.com/vgharinero/ace-scout) with its Firestore output against the same project. After a tournament ends and its results are in:
 
 ```bash
-npm run score -- 2025 0339   # season and tournament ID
+npm run score -- 2025 339    # season and tournament ID
 ```
 
 ## Stack
