@@ -11,4 +11,6 @@ export type FormProps<ServerError, S extends Schema, BAS extends readonly Schema
   inputs: (InputProps<S> | RadioGroupProps<S>)[];
   render: (inputs: Record<keyof Infer<S>, ReactElement>, watch?: DeepPartial<Infer<S>>) => ReactElement;
   defaultValues?: DefaultValues<Infer<S>>;
+  /** Runs after the action succeeds, e.g. to close the modal holding the form. */
+  onSuccess?: () => void;
 };

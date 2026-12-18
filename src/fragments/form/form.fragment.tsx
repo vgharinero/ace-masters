@@ -21,6 +21,7 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
   inputs,
   render,
   defaultValues,
+  onSuccess,
 }: FormProps<ServerError, S, BAS, CVE, CBAVE, Data>) => {
   const router = useRouter();
   const { showLoading, hideLoading } = useLoading();
@@ -43,6 +44,7 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
       onSuccess: () => {
         resetFormAndAction();
         router.refresh();
+        onSuccess?.();
       },
     },
   });

@@ -1,9 +1,10 @@
 'use server';
 
-import { joinGroupSchema, newGroupSchema, removeGroupSchema } from '@actions/group/schema';
+import { joinGroupSchema, leaveGroupSchema, newGroupSchema, removeGroupSchema, updateGroupSchema } from '@actions/group/schema';
 import { add, exists, getFresh, remove, update } from '@firebase/firestore/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { returnValidationErrors } from 'next-safe-action';
+import { z } from 'zod';
 import { revalidateTag } from 'next/cache';
 import { authActionClient } from '../safe-action';
 
@@ -61,4 +62,40 @@ export const removeGroup = authActionClient
       await update('users', memberId, { groups: FieldValue.arrayRemove(groupId) });
       revalidateTag(`users:${memberId}`);
     }
+  });
+
+export const leaveGroup = authActionClient
+  .metadata({ name: 'LeaveGroup' })
+  .schema(leaveGroupSchema)
+  .action(async ({ parsedInput: { groupId }, ctx: { uid } }) => {
+    const group = await getFresh('groups', groupId);
+    if (!group)
+      returnValidationErrors(leaveGroupSchema, {
+        groupId: {
+          _errors: ['Group ID does not exist'],
+        },
+      });
+
+    // The owner deletes the group instead: leaving would orphan it
+    if (group.owner === uid) throw new Error('The group owner cannot leave it');
+
+    // The member's points belong to the group's leaderboard, so they go away with them
+    await update('groups', groupId, { [`members.${uid}`]: FieldValue.delete() });
+    revalidateTag(`groups:${groupId}`);
+
+    await update('users', uid, { groups: FieldValue.arrayRemove(groupId) });
+    revalidateTag(`users:${uid}`);
+  });
+
+export const updateGroup = authActionClient
+  .metadata({ name: 'UpdateGroup' })
+  .schema(updateGroupSchema)
+  .bindArgsSchemas<[groupId: z.ZodString]>([z.string()])
+  .action(async ({ parsedInput: { groupName }, bindArgsParsedInputs: [groupId], ctx: { uid } }) => {
+    const group = await getFresh('groups', groupId);
+    if (!group) throw new Error('Group ID does not exist');
+    if (group.owner !== uid) throw new Error('Only the group owner can edit it');
+
+    await update('groups', groupId, { name: groupName });
+    revalidateTag(`groups:${groupId}`);
   });

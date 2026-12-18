@@ -53,13 +53,15 @@ export const Votes = async (props: VotesProps) => {
     votes = props.votes;
   }
 
-  let name;
-  const { uid: userUid } = await getDecodedToken();
-  if (props.uid === userUid) {
-    name = 'Mis votaciones';
-  } else {
-    const user = await select('users', props.uid, ['nickname']);
-    name = user?.nickname;
+  let name = props.title;
+  if (name === undefined) {
+    const { uid: userUid } = await getDecodedToken();
+    if (props.uid === userUid) {
+      name = 'Mis votaciones';
+    } else {
+      const user = await select('users', props.uid, ['nickname']);
+      name = user?.nickname;
+    }
   }
 
   const showPoints = votes.winner.actual;

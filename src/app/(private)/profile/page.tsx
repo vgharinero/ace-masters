@@ -39,7 +39,7 @@ const ProfilePage = async ({ uid }: { uid: string }) => {
         sections={[
           { label: 'Muro', content: <WallSection owner={uid} nickname={user.nickname} viewer={decodedUid} /> },
           { label: 'Logros', content: <AchievementsSection /> },
-          { label: 'Votaciones', content: <VotesSections /> },
+          { label: 'Votaciones', content: <VotesSections uid={uid} own={!otherUserProfile} /> },
         ]}
       />
     </div>
