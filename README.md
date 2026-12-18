@@ -1,3 +1,139 @@
-## ACE-MASTERS
+# Ace Masters
 
-- [ ] Include year as a property in the tournament object instead of calculating it each time
+A prediction game for the ATP Tour, made for a group of friends.
+
+Before each tournament starts, every player picks the **winner**, the **finalist** and the **two other semifinalists**. When it ends, picks are scored and the group leaderboard updates. Bigger tournaments are worth more points, so a good call at a Grand Slam can turn the season around.
+
+It is a mobile-first web app (the UI is in Spanish) built with Next.js App Router, React Server Components and Firebase. Tournament data comes from [ace-scout](https://github.com/vgharinero/ace-scout), a companion scraper for the ATP Tour website.
+
+## How it plays
+
+Each tournament moves through four states, derived from its dates and whether the draw is out:
+
+| State  | When                                   | What you can do                                            |
+| ------ | -------------------------------------- | ---------------------------------------------------------- |
+| `next` | Upcoming, draw not published           | Nothing yet: it is listed in the calendar                  |
+| `soon` | Draw published, tournament not started | Make or edit your picks from the players in the draw       |
+| `live` | In progress                            | Picks are locked; see your picks and your friends' picks   |
+| `old`  | Finished                               | Compare your picks with the actual results and your points |
+
+**Scoring.** A correct winner is worth 3 points, a correct finalist 2, and each correct semifinalist 1. That base is multiplied by the tournament category:
+
+| ATP 250 | ATP 500 | Masters 1000 | Grand Slam | Olympics | ATP Finals |
+| :-----: | :-----: | :----------: | :--------: | :------: | :--------: |
+|   ×1    |   ×2    |      ×3      |     ×4     |    ×4    |     ×5     |
+
+A perfect Grand Slam is worth 28 points. A perfect ATP 250, 7.
+
+**Groups.** Anyone can create a group and invite friends by sharing its ID. Each group has its own leaderboard, and a player can be in several groups.
+
+**Profiles.** Every player has a profile with their prediction history and a wall where friends can leave messages, which the owner can react to with an emoji.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    ATP[(atptour.com)] -->|calendar, draws, results| Scout[ace-scout]
+    Scout -->|tournaments| FS[(Firestore)]
+    Score[scripts/score-tournament] -->|points, leaderboards| FS
+    subgraph Next.js
+      MW[Edge middleware<br/>session cookie] --> RSC[Server Components]
+      RSC --> Actions[Server Actions]
+    end
+    RSC -->|cached reads| FS
+    Actions -->|validated writes| FS
+    Browser -->|Google sign-in| MW
+```
+
+- **The server owns all data access.** The browser never talks to Firestore: Server Components read through a small typed adapter and every write goes through a Server Action. Firestore is only reachable with the Admin SDK.
+- **Authentication at the edge.** Users sign in with Google through Firebase Auth. [next-firebase-auth-edge](https://github.com/awinogrodzki/next-firebase-auth-edge) exchanges the ID token for a signed, HTTP-only session cookie, and the middleware validates it on every request. The Firebase client keeps no credentials in the browser.
+- **Validated and authorized actions.** Actions are built with [next-safe-action](https://next-safe-action.dev): Zod validates the input, a middleware resolves the user from the session cookie, and each action checks what that user is allowed to do (only the owner removes a group, votes are only accepted while the draw is open, and so on). Every action is logged with its timing, and wall messages are rate limited.
+- **Tag-based caching.** Reads are wrapped in `unstable_cache` with tags such as `users:<uid>` or `users/<uid>/votes/<year>/tour:<id>`. Each action revalidates exactly the tags it touched, so pages stay fast without showing stale data after a change.
+- **Scoring is idempotent.** [`scripts/score-tournament.mjs`](scripts/score-tournament.mjs) compares every prediction with the results and updates group leaderboards. Each vote remembers the points it already contributed, so the script can be re-run, or run again after a results correction, without double counting.
+
+### Typed Firestore routes
+
+Collection paths are template literal types, and each path maps to the Zod-inferred type of its documents. The compiler knows that `users/${uid}/votes/2025/tour` holds `Votes` and `tournaments/2025/tour` holds `Tournament`, so a read or write with the wrong shape does not compile:
+
+```ts
+type VotesRoute = `users/${string}/votes/${number}/tour`;
+type TournamentRoute = `tournaments/${number}/tour`;
+
+export type RouteMapping<R extends Route> = {
+  users: FirestoreUser;
+  groups: Group;
+  [key: VotesRoute]: Votes;
+  [key: TournamentRoute]: Tournament;
+  // ...
+}[R];
+
+const tournament = await get(`tournaments/${year}/tour`, id); // Tournament | undefined
+const user = await select('users', uid, ['nickname', 'groups']); // { nickname: string; groups?: string[] }
+```
+
+### Data model
+
+```
+tournaments/{season}/tour/{tournamentId}    name, dates (UTC), surface, category, players[], results
+users/{uid}                                 nickname, avatar, groups[]
+users/{uid}/votes/{season}/tour/{id}        picks, actual results and points per pick
+users/{uid}/messages/{messageId}            wall messages and reactions
+groups/{groupId}                            name, owner, members: { uid: points }
+```
+
+Tournament start and end times are stored in UTC, converted from the local time of the host city, so voting closes at local midnight of the first day, wherever the tournament is played.
+
+### Design system
+
+The UI was designed in Figma by a colleague. Colors, spacing, radii and typography are exported from Figma as tokens ([`tailwind.fig2tw.ts`](tailwind.fig2tw.ts)) and consumed through Tailwind, so the code uses names like `gap-layout-08` or `bg-background-mid` instead of raw values. Components are split into `components/` (primitives such as buttons, inputs or tags) and `fragments/` (compositions such as modals, forms or swipeable slides), and `npm run new:component` scaffolds a new one with the project's conventions.
+
+## Project structure
+
+```
+src/
+├── actions/       Server Actions, with their Zod schemas and the safe-action client
+├── adapters/      Firebase: auth (client and server), Firestore adapter, DTOs
+├── app/           Routes (App Router). (private)/ is behind authentication
+├── components/    UI primitives
+├── fragments/     Composed UI blocks
+├── contexts/      React contexts (global loading state)
+├── hooks/         Client hooks
+├── constants/     Paths, colors, texts
+├── shared/        Date, string and logging helpers
+└── middleware.ts  Session validation and redirects
+scripts/
+├── score-tournament.mjs   Scores a finished tournament
+└── new.js                 Component and fragment generator
+```
+
+## Running it locally
+
+You need Node.js 22 or later and a Firebase project with **Authentication** (Google provider) and **Firestore** enabled.
+
+```bash
+npm install
+cp .env.example .env.local   # fill in your Firebase project
+npm run dev
+```
+
+The variables are described in [`.env.example`](.env.example). To load tournaments, run [ace-scout](https://github.com/vgharinero/ace-scout) with its Firestore output against the same project. After a tournament ends and its results are in:
+
+```bash
+npm run score -- 2025 0339   # season and tournament ID
+```
+
+## Stack
+
+Next.js 15 (App Router, Server Components, Server Actions, Edge middleware) · React 19 · TypeScript · Tailwind CSS · Firebase Auth and Firestore · next-firebase-auth-edge · next-safe-action · Zod · React Hook Form · React Spring and use-gesture · ESLint, Prettier and Husky
+
+## History
+
+I built Ace Masters by hand in my spare time at the end of 2024, because a group of friends needed an app to run our predictions for ATP tournaments.
+
+In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout).
+
+Some things never got finished. Achievements, for instance, have a tab but no content yet.
+
+## License
+
+[MIT](LICENSE). Not affiliated with, endorsed by or connected to the ATP Tour.
