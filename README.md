@@ -148,6 +148,8 @@ ace-scout also writes the first round losers, the most aces and the most double 
 gh release create v1.1.0 --target main --generate-notes
 ```
 
+The full steps, with the checks that the release went out, are in [`AGENTS.md`](AGENTS.md#releasing).
+
 **Notifications.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
 
 ### Without a Firebase project
