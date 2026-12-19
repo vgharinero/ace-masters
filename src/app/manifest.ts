@@ -6,7 +6,9 @@ const manifest = (): MetadataRoute.Manifest => ({
   name: APP_NAME,
   short_name: APP_NAME,
   description: `${TAGLINE} ${DESCRIPTION}`,
+  id: '/',
   start_url: '/tournaments',
+  scope: '/',
   display: 'standalone',
   background_color: '#f7f7f7',
   theme_color: '#f7f7f7',
@@ -14,6 +16,8 @@ const manifest = (): MetadataRoute.Manifest => ({
   icons: [
     { src: '/images/shared/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/images/shared/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/images/shared/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/images/shared/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
   ],
 });
