@@ -33,6 +33,10 @@
   .pb-layout-05-safe {
     padding-bottom: calc(var(--tokens-layout-size-05) + env(safe-area-inset-bottom));
   }
+  /* For roomy bottom padding that already clears a home indicator: grows only when the inset needs it */
+  .pb-layout-07-safe {
+    padding-bottom: max(var(--tokens-layout-size-07), calc(var(--tokens-layout-size-03) + env(safe-area-inset-bottom)));
+  }
 }
 
 select {
