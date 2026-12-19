@@ -153,7 +153,7 @@ export const VoteForm = ({
                 position={['bottom-0']}
                 animated="bottom_top"
                 content={(hideModal) => (
-                  <div className="w-dvw bg-background-base flex flex-col gap-layout-04 p-layout-05 rounded-t-l">
+                  <div className="w-dvw bg-background-base flex flex-col gap-layout-04 px-layout-05 pt-layout-05 pb-layout-05-safe rounded-t-l">
                     <Typography variant="title" size="S">
                       ¿Cómo quieres nombrarle?
                     </Typography>
