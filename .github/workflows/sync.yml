@@ -9,6 +9,13 @@ on:
   schedule:
     - cron: '17 * * * *' # hourly: draws come out and voting closes at any time of day
   workflow_dispatch:
+    inputs:
+      tournament:
+        description: "Also score this tournament: its document ID in Firestore (e.g. 339). Scoring is idempotent, and it recomputes every player's stats."
+        required: false
+      season:
+        description: 'Season of that tournament (default: this year)'
+        required: false
 
 concurrency: sync-tournaments
 
@@ -46,5 +53,11 @@ jobs:
           while read -r season id; do
             npm run score -- "$season" "$id"
           done
+      - name: Score the tournament asked for
+        if: inputs.tournament != ''
+        env:
+          SEASON: ${{ inputs.season }}
+          TOURNAMENT: ${{ inputs.tournament }}
+        run: npm run score -- "${SEASON:-$(date +%Y)}" "$TOURNAMENT"
       - name: Remind who has not voted
         run: npm run notify
