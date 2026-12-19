@@ -1,0 +1,50 @@
+# Keeps the Ace Masters database up to date: tournaments, scores and voting reminders.
+#
+# Needs three repository secrets: FIREBASE_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and
+# FIREBASE_ADMIN_PRIVATE_KEY (the same service account the app uses, see .env.example).
+# Every step is idempotent, so a run that repeats work never double counts or re-notifies.
+name: Sync tournaments
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly: draws come out and voting closes at any time of day
+  workflow_dispatch:
+
+concurrency: sync-tournaments
+
+env:
+  FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+  FIREBASE_ADMIN_CLIENT_EMAIL: ${{ secrets.FIREBASE_ADMIN_CLIENT_EMAIL }}
+  FIREBASE_ADMIN_PRIVATE_KEY: ${{ secrets.FIREBASE_ADMIN_PRIVATE_KEY }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ace-scout
+          key: ace-scout-${{ github.run_id }}
+          restore-keys: ace-scout-
+      - run: pip install "ace-scout[firestore]"
+      - name: Sync calendar, draws and results
+        run: ace-scout sync --sink firestore --report report.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The scripts only need firebase-admin
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Score finished tournaments
+        run: |
+          jq -r '.[] | select(.detailed and .results) | "\(.season) \(.id)"' report.json |
+          while read -r season id; do
+            npm run score -- "$season" "$id"
+          done
+      - name: Remind who has not voted
+        run: npm run notify

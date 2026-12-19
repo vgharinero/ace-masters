@@ -9,7 +9,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: icon ?? '/images/shared/tennis.png',
+      icon: icon ?? '/images/shared/icon-192.png',
       data: { link },
     }),
   );

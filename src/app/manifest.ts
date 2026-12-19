@@ -1,0 +1,21 @@
+import { APP_NAME, DESCRIPTION } from '@constants/texts';
+import type { MetadataRoute } from 'next';
+
+// Lets players add the app to their home screen, where it opens without the browser bars
+const manifest = (): MetadataRoute.Manifest => ({
+  name: APP_NAME,
+  short_name: APP_NAME,
+  description: DESCRIPTION,
+  start_url: '/tournaments',
+  display: 'standalone',
+  background_color: '#f7f7f7',
+  theme_color: '#f7f7f7',
+  lang: 'es',
+  icons: [
+    { src: '/images/shared/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/images/shared/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+  ],
+});
+
+export default manifest;

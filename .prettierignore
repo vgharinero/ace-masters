@@ -4,3 +4,4 @@ build
 coverage
 scripts
 dist
+.local

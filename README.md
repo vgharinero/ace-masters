@@ -1,10 +1,22 @@
-# Ace Masters
+<div align="center">
 
-A prediction game for the ATP Tour, made for a group of friends.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vgharinero/ace-masters/main/docs/assets/logo-dark.svg">
+  <img src="https://raw.githubusercontent.com/vgharinero/ace-masters/main/docs/assets/logo-light.svg" alt="Ace Masters" width="420">
+</picture>
+
+**A prediction game for the ATP Tour, made for a group of friends.**
+
+[![CI](https://github.com/vgharinero/ace-masters/actions/workflows/ci.yml/badge.svg)](https://github.com/vgharinero/ace-masters/actions/workflows/ci.yml)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-0073e5)](https://nextjs.org)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore-0073e5)](https://firebase.google.com)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff7a1a)](LICENSE)
+
+</div>
 
 Before each tournament starts, every player picks the **winner**, the **finalist** and the **two other semifinalists**. When it ends, picks are scored and the group leaderboard updates. Bigger tournaments are worth more points, so a good call at a Grand Slam can turn the season around.
 
-It is a mobile-first web app (the UI is in Spanish) built with Next.js App Router, React Server Components and Firebase. Tournament data comes from [ace-scout](https://github.com/vgharinero/ace-scout), a companion scraper for the ATP Tour website.
+It is a mobile-first web app (the UI is in Spanish) built with Next.js App Router, React Server Components and Firebase. Tournament data comes from [ace-scout](https://github.com/vgharinero/ace-scout), its sibling project: it gathers calendars, draws and results from several free public sources and reconciles them by consensus.
 
 ## How it plays
 
@@ -35,9 +47,10 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 
 ```mermaid
 flowchart LR
-    ATP[(atptour.com)] -->|calendar, draws, results| Scout[ace-scout]
+    Sources[(Wikipedia, ESPN,<br/>Wikidata, Grand Slams)] -->|calendar, draws, results| Scout[ace-scout]
     Scout -->|tournaments| FS[(Firestore)]
-    Score[scripts/score-tournament] -->|points, leaderboards| FS
+    Score[scripts/score-tournament] -->|points, leaderboards, stats| FS
+    Notify[scripts/notify-voting-closes] -->|push reminders| FCM[Cloud Messaging]
     subgraph Next.js
       MW[Edge middleware<br/>session cookie] --> RSC[Server Components]
       RSC --> Actions[Server Actions]
@@ -51,6 +64,7 @@ flowchart LR
 - **Authentication at the edge.** Users sign in with Google through Firebase Auth. [next-firebase-auth-edge](https://github.com/awinogrodzki/next-firebase-auth-edge) exchanges the ID token for a signed, HTTP-only session cookie, and the middleware validates it on every request. The Firebase client keeps no credentials in the browser.
 - **Validated and authorized actions.** Actions are built with [next-safe-action](https://next-safe-action.dev): Zod validates the input, a middleware resolves the user from the session cookie, and each action checks what that user is allowed to do (only the owner removes a group, votes are only accepted while the draw is open, and so on). Every action is logged with its timing, and wall messages are rate limited.
 - **Tag-based caching.** Reads are wrapped in `unstable_cache` with tags such as `users:<uid>` or `users/<uid>/votes/<year>/tour:<id>`. Each action revalidates exactly the tags it touched, so pages stay fast without showing stale data after a change.
+- **Scheduled jobs on GitHub Actions.** Every hour, [`sync.yml`](.github/workflows/sync.yml) runs ace-scout, scores the tournaments whose results just landed and sends the voting reminders.
 - **Scoring is idempotent.** [`scripts/score-tournament.mjs`](scripts/score-tournament.mjs) compares every prediction with the results and updates group leaderboards. Each vote remembers the points it already contributed, so the script can be re-run, or run again after a results correction, without double counting.
 
 ### Typed Firestore routes
@@ -105,10 +119,13 @@ src/
 ├── shared/        Date, string and logging helpers
 └── middleware.ts  Session validation and redirects
 scripts/
-├── score-tournament.mjs   Scores a finished tournament
+├── score-tournament.mjs      Scores a finished tournament and refreshes player stats
 ├── notify-voting-closes.mjs  Reminds who has not voted
-├── seed-emulator.mjs      Demo data for the local emulators
-└── new.js                 Component and fragment generator
+├── seed-emulator.mjs         Demo data for the local emulators
+└── new.js                    Component and fragment generator
+.github/workflows/
+├── ci.yml                    Lint, types, formatting and build
+└── sync.yml                  Hourly: ace-scout, scoring and reminders
 ```
 
 ## Running it locally
@@ -121,15 +138,17 @@ cp .env.example .env.local   # fill in your Firebase project
 npm run dev
 ```
 
-The variables are described in [`.env.example`](.env.example). To load tournaments, run [ace-scout](https://github.com/vgharinero/ace-scout) with its Firestore output against the same project. After a tournament ends and its results are in:
+The variables are described in [`.env.example`](.env.example).
+
+**Data.** [`sync.yml`](.github/workflows/sync.yml) does everything on a schedule once the repository has three secrets: `FIREBASE_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` and `FIREBASE_ADMIN_PRIVATE_KEY`. By hand, run [ace-scout](https://github.com/vgharinero/ace-scout) with its Firestore output against the same project, and score a tournament once its results are in:
 
 ```bash
 npm run score -- 2025 339    # season and tournament ID
 ```
 
-ace-scout does not collect match statistics, so the most aces, most double faults and first round losers are passed by hand: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
+ace-scout does not collect match statistics, so the most aces, most double faults and first round losers are added by hand: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`. Without them, those picks score nothing and the related achievements do not move.
 
-To send the voting reminders, add the Web Push key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` and run `npm run notify` on a schedule, every hour for example.
+**Reminders.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
 
 ### Without a Firebase project
 
@@ -143,16 +162,14 @@ npm run notify:local                                                  # who woul
 
 ## Stack
 
-Next.js 15 (App Router, Server Components, Server Actions, Edge middleware) · React 19 · TypeScript · Tailwind CSS · Firebase Auth and Firestore · next-firebase-auth-edge · next-safe-action · Zod · React Hook Form · React Spring and use-gesture · ESLint, Prettier and Husky
+Next.js 15 (App Router, Server Components, Server Actions, Edge middleware) · React 19 · TypeScript · Tailwind CSS · Firebase Auth and Firestore · next-firebase-auth-edge · next-safe-action · Zod · React Hook Form · React Spring and use-gesture · GitHub Actions · ESLint, Prettier and Husky
 
 ## History
 
 I built Ace Masters by hand in my spare time at the end of 2024, because a group of friends needed an app to run our predictions for ATP tournaments.
 
-In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout).
-
-Some things never got finished. Achievements, for instance, have a tab but no content yet.
+In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout). I also built the screens that had been designed in Figma but never implemented: achievements, the leader's message, player stats, the season selector, the extra picks and the voting reminders.
 
 ## License
 
-[MIT](LICENSE). Not affiliated with, endorsed by or connected to the ATP Tour.
+[MIT](LICENSE). Not affiliated with, endorsed by or connected to the ATP Tour. Tournament and player names belong to their owners.

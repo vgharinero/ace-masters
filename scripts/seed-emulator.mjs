@@ -82,6 +82,8 @@ const PLAYERS = {
   shelton: { draw_name: 'B. Shelton', flag: 'usa' },
 };
 const DRAW = Object.values(PLAYERS);
+// ace-scout adds this slot while the qualifying rounds are still being played
+const QUALIFIER = { draw_name: 'Qualifier', flag: 'other' };
 const name = (key) => PLAYERS[key].draw_name;
 
 const tournament = ({ id, name, country, flag, city, surface, type, start, days, season: year = season, players = true, results }) => ({
@@ -96,7 +98,7 @@ const tournament = ({ id, name, country, flag, city, surface, type, start, days,
   start,
   end: start + days * DAY,
   season: year,
-  ...(players && { players: DRAW }),
+  ...(players && { players: players === 'qualifier' ? [...DRAW, QUALIFIER] : DRAW }),
   ...(results && { results }),
 });
 
@@ -185,7 +187,7 @@ const TOURNAMENTS = [
   // Open for voting, closing in 3 hours: the push notification targets this one
   tournament({ id: 'paris', name: 'Rolex Paris Masters', country: 'France', flag: 'fra', city: 'Paris', surface: 'Hard', type: '1000', start: now + 3 * HOUR, days: 7 }),
   // Open for voting, Ana already voted: edit the prediction
-  tournament({ id: 'vienna', name: 'Erste Bank Open', country: 'Austria', flag: 'aut', city: 'Vienna', surface: 'Hard', type: '500', start: now + 2 * DAY, days: 7 }),
+  tournament({ id: 'vienna', name: 'Erste Bank Open', country: 'Austria', flag: 'aut', city: 'Vienna', surface: 'Hard', type: '500', start: now + 2 * DAY, days: 7, players: 'qualifier' }),
   // Upcoming, no draw yet
   tournament({ id: 'finals', name: 'Nitto ATP Finals', country: 'Italy', flag: 'ita', city: 'Turin', surface: 'Hard', type: 'WC', start: now + 20 * DAY, days: 8, players: false }),
 ];
