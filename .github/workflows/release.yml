@@ -1,0 +1,31 @@
+# Publishes the app: Vercel deploys production from the `production` branch, and this moves that
+# branch to the commit of each GitHub release. Merges to main deploy nothing (see vercel.json).
+#
+# The release tag must match package.json (v1.1.0 for "version": "1.1.0"), the version the
+# profile menu shows, or nothing is published.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+concurrency: release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check the tag matches package.json
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Release $GITHUB_REF_NAME does not match package.json ($expected)"
+            exit 1
+          fi
+      - name: Move the production branch to the release
+        run: git push --force origin "$GITHUB_SHA:refs/heads/production"
