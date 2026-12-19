@@ -41,7 +41,7 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 
 **Groups.** Anyone can create a group and invite friends by sharing its ID. Each group has its own leaderboard, and a player can be in several groups. Whoever leads a group can pin a message for the rest, and achievements (most Italians picked, most first round exits…) go to whoever holds the record in the group.
 
-**Reminders.** Players can turn on push notifications, and get one when the voting of a tournament closes in less than four hours and they have not voted yet.
+**Notifications.** Players can turn on push notifications. Until they vote, they get one when a tournament's draw comes out and voting opens, and another when it closes in less than four hours. Once the tournament is scored, everyone who voted gets their points and their place in each of their groups.
 
 **Profiles.** Every player has a profile with their prediction history and a wall where friends can leave messages, which the owner can react to with an emoji.
 
@@ -53,7 +53,7 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 - **Authentication at the edge.** Users sign in with Google through Firebase Auth. [next-firebase-auth-edge](https://github.com/awinogrodzki/next-firebase-auth-edge) exchanges the ID token for a signed, HTTP-only session cookie, and the middleware validates it on every request. The Firebase client keeps no credentials in the browser.
 - **Validated and authorized actions.** Actions are built with [next-safe-action](https://next-safe-action.dev): Zod validates the input, a middleware resolves the user from the session cookie, and each action checks what that user is allowed to do (only the owner removes a group, votes are only accepted while the draw is open, and so on). Every action is logged with its timing, and wall messages are rate limited.
 - **Tag-based caching.** Reads are wrapped in `unstable_cache` with tags such as `users:<uid>` or `users/<uid>/votes/<year>/tour:<id>`. Each action revalidates exactly the tags it touched, so pages stay fast without showing stale data after a change.
-- **Scheduled jobs on GitHub Actions.** Every hour, [`sync.yml`](.github/workflows/sync.yml) runs ace-scout, scores the tournaments whose results just landed and sends the voting reminders.
+- **Scheduled jobs on GitHub Actions.** Every hour, [`sync.yml`](.github/workflows/sync.yml) runs ace-scout, scores the tournaments whose results just landed and sends the notifications.
 - **Scoring is idempotent.** [`scripts/score-tournament.mjs`](scripts/score-tournament.mjs) compares every prediction with the results and updates group leaderboards. Each vote remembers the points it already contributed, so the script can be re-run, or run again after a results correction, without double counting.
 
 ### Typed Firestore routes
@@ -84,7 +84,7 @@ users/{uid}                                 nickname, avatar, groups[], stats, f
 users/{uid}/votes/{season}/tour/{id}        picks, actual results and points per pick
 users/{uid}/messages/{messageId}            wall messages and reactions
 groups/{groupId}                            name, owner, members: { uid: points }, leaderMessage
-reminders/{season}_{tournamentId}           users already reminded to vote
+reminders/{season}_{tournamentId}           users already told that voting opens or closes, or their points
 ```
 
 Tournament start and end times are stored in UTC, converted from the local time of the host city, so voting closes at local midnight of the first day, wherever the tournament is played.
@@ -108,13 +108,14 @@ src/
 ├── shared/        Date, string and logging helpers
 └── middleware.ts  Session validation and redirects
 scripts/
-├── score-tournament.mjs      Scores a finished tournament and refreshes player stats
-├── notify-voting-closes.mjs  Reminds who has not voted
+├── score-tournament.mjs      Scores a finished tournament, refreshes player stats and tells players their points
+├── notify-voting.mjs         Tells who has not voted that voting opens or closes
+├── push.mjs                  Credentials and push notifications shared by the scripts
 ├── seed-emulator.mjs         Demo data for the local emulators
 └── new.js                    Component and fragment generator
 .github/workflows/
 ├── ci.yml                    Lint, types, formatting and build
-└── sync.yml                  Hourly: ace-scout, scoring and reminders
+└── sync.yml                  Hourly: ace-scout, scoring and notifications
 ```
 
 ## Running it locally
@@ -139,7 +140,7 @@ The same works from GitHub: run `sync.yml` by hand and give it a tournament ID (
 
 ace-scout also writes the first round losers, the most aces and the most double faults once its sources confirm them; the scheduled job scores again when they arrive after the rest of the results. A tie has no leader, so that pick scores nothing. To set them by hand instead: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
 
-**Reminders.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
+**Notifications.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
 
 ### Without a Firebase project
 
@@ -148,7 +149,7 @@ ace-scout also writes the first round losers, the most aces and the most double 
 ```bash
 npm run dev:local
 npm run score:local -- 2026 madrid --most-aces "G. Mpetshi Perricard"  # score a demo tournament again
-npm run notify:local                                                  # who would get a reminder
+npm run notify:local                                                  # who would be told that voting opens or closes
 ```
 
 ## Stack
@@ -159,7 +160,7 @@ Next.js 15 (App Router, Server Components, Server Actions, Edge middleware) · R
 
 I built Ace Masters by hand in my spare time at the end of 2024, because a group of friends needed an app to run our predictions for ATP tournaments. [Dani](https://github.com/ruizsanchezd) designed it.
 
-In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout). I also built the screens and components that had been designed in Figma but never implemented: achievements, the leader's message, player stats, the season selector, the extra picks, the voting reminders and the toast that offers a newer version.
+In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout). I also built the screens and components that had been designed in Figma but never implemented: achievements, the leader's message, player stats, the season selector, the extra picks, the notifications and the toast that offers a newer version.
 
 ## License
 

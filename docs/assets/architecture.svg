@@ -53,7 +53,7 @@
 <g stroke="#8b98a9" stroke-width="1.5" marker-end="url(#a)"><path d="M452 249H474"/><path d="M610 249H632"/><path d="M796 249H818"/></g>
 <text x="320" y="300" font-size="12.5" fill="#9fb3c8">The browser never talks to Firestore: only the server holds the Admin SDK.</text>
 
-<g font-size="13" text-anchor="middle"><text x="412" y="363" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">notify-voting-closes</text><text x="605" y="363" fill="#9fb3c8">Cloud Messaging</text></g>
+<g font-size="13" text-anchor="middle"><text x="412" y="363" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">notify-voting</text><text x="605" y="363" fill="#9fb3c8">Cloud Messaging</text></g>
 <text x="766" y="363" font-size="13" font-weight="700" text-anchor="middle">push</text>
 <g stroke="#8b98a9" stroke-width="1.5" marker-end="url(#a)"><path d="M506 358H526"/><path d="M682 358H702"/></g>
 <text x="320" y="404" font-size="12.5" fill="#9fb3c8">Players turn notifications on from their profile; each reminder is sent once per tournament.</text>
