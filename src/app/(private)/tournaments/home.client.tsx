@@ -1,6 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Typography } from '@components/typography';
+import { PATHS } from '@constants/paths';
+import { useLoading } from '@contexts/loading';
+import { DropdownMenu } from '@fragments/dropdown-menu';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useTransition } from 'react';
 
 export const ScrollHandler = ({ targetIds }: { targetIds: string[] }) => {
   useEffect(() => {
@@ -15,4 +20,43 @@ export const ScrollHandler = ({ targetIds }: { targetIds: string[] }) => {
   }, [targetIds]);
 
   return null; // No UI needed
+};
+
+export const SeasonSelector = ({ season, seasons }: { season: number; seasons: number[] }) => {
+  const router = useRouter();
+  const { showLoading, hideLoading } = useLoading();
+  const [isPending, startTransition] = useTransition();
+  const navigating = useRef(false);
+
+  // Only the query string changes, so Link's pathname-based loading reset does not apply here
+  useEffect(() => {
+    if (isPending) {
+      navigating.current = true;
+      showLoading();
+    } else if (navigating.current) {
+      navigating.current = false;
+      hideLoading();
+    }
+  }, [isPending, showLoading, hideLoading]);
+
+  const label = (
+    <Typography variant="title" size="S">
+      {season}
+    </Typography>
+  );
+
+  if (seasons.length < 2) return label;
+
+  return (
+    <DropdownMenu
+      width="w-[120px]"
+      trigger={<button type="button">{label}</button>}
+      items={seasons
+        .filter((other) => other !== season)
+        .map((other) => ({
+          label: String(other),
+          onClick: () => startTransition(() => router.push(`${PATHS.TOURNAMENTS}?year=${other}`)),
+        }))}
+    />
+  );
 };

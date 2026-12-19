@@ -16,7 +16,7 @@ export const middleware = async (request: NextRequest) => {
     cookieSerializeOptions: authConfig.cookieSerializeOptions,
     cookieSignatureKeys: authConfig.cookieSignatureKeys,
     serviceAccount: authConfig.serviceAccount,
-    experimental_enableTokenRefreshOnExpiredKidHeader: authConfig.experimental_enableTokenRefreshOnExpiredKidHeader,
+    enableTokenRefreshOnExpiredKidHeader: authConfig.enableTokenRefreshOnExpiredKidHeader,
     handleValidToken: async ({}, headers) => {
       if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
         return redirectToHome(request, { path: PATHS.TOURNAMENTS });

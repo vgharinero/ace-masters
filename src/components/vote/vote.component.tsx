@@ -1,6 +1,20 @@
 import { Typography } from '@components/typography';
 import { mapVoteToArray } from './vote.mapper';
-import type { VoteProps } from './vote.types';
+import type { VoteHeader, VoteProps } from './vote.types';
+
+const MEDALS: Record<VoteHeader, [emoji: string, basePoints: number]> = {
+  Ganador: ['🏆', 3],
+  Finalista: ['🥈', 2],
+  Semifinalistas: ['🥉', 1],
+  'Más aces': ['🥉', 1],
+  'Más dobles faltas': ['🥉', 1],
+};
+
+/** One medal per base points won, so bigger tournaments show more of them. */
+const getMedals = (header: VoteHeader, points: number) => {
+  const [emoji, base] = MEDALS[header];
+  return emoji.repeat(Math.max(0, Math.round(points / base)));
+};
 
 export const ComparedVote = async ({ header, vote }: VoteProps) => {
   const votesList = mapVoteToArray(vote);
@@ -13,7 +27,7 @@ export const ComparedVote = async ({ header, vote }: VoteProps) => {
         </Typography>
         <div className="max-w-[110px] text-right">
           <Typography variant="label" size="L">
-            {{ Ganador: '🏆', Finalista: '🥈', Semifinalistas: '🥉' }[header].repeat(vote.points! / { Ganador: 3, Finalista: 2, Semifinalistas: 1 }[header])}
+            {getMedals(header, vote.points!)}
           </Typography>
         </div>
       </div>
@@ -55,7 +69,7 @@ export const Vote = async ({ header, vote }: VoteProps) => {
         {showPoints && (
           <div className="max-w-[110px]">
             <Typography variant="label" size="L">
-              {{ Ganador: '🏆', Finalista: '🥈', Semifinalistas: '🥉' }[header].repeat(vote.points! / { Ganador: 3, Finalista: 2, Semifinalistas: 1 }[header])}
+              {getMedals(header, vote.points!)}
             </Typography>
           </div>
         )}

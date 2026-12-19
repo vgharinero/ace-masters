@@ -10,6 +10,7 @@ import type { Auth, AuthProvider } from 'firebase/auth';
 import {
   browserPopupRedirectResolver,
   connectAuthEmulator,
+  getAdditionalUserInfo,
   getAuth,
   GoogleAuthProvider,
   inMemoryPersistence,
@@ -66,12 +67,9 @@ const getGoogleProvider = (auth: Auth) => {
 
 export const loginWithProvider = async () => {
   log('Login with provider');
-  const { user } = await signInWithPopup(getAuthInstance(), getProvider(), browserPopupRedirectResolver);
+  const credential = await signInWithPopup(getAuthInstance(), getProvider(), browserPopupRedirectResolver);
+  const { user } = credential;
   const token = await user.getIdToken();
-
-  // TODO: review
-  const now = new Date().getUTCMinutes();
-  const creation = new Date(user.metadata.creationTime ?? '').getUTCMinutes();
 
   log('Fetching login route');
   await fetch(ROUTES.LOGIN, {
@@ -81,8 +79,7 @@ export const loginWithProvider = async () => {
     },
   });
 
-  // 1 minute check
-  if (now - creation < 1) {
+  if (getAdditionalUserInfo(credential)?.isNewUser) {
     log('New user');
     const name = getStringOrUnknown(user.displayName);
     const email = getStringOrUnknown(user.email);

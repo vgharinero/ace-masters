@@ -135,6 +135,29 @@ export const selectAll = async <R extends Route, K extends Extract<keyof RouteMa
   )(route, fields);
 };
 
+/** Seasons with tournaments, most recent first. Season documents only hold the `tour` subcollection, so they are listed even if empty. */
+export const getSeasons = async (): Promise<number[]> => {
+  return unstable_cache(
+    async () => {
+      log('Listing seasons');
+      const refs = await getFirestoreInstance().collection('tournaments').listDocuments();
+      return refs
+        .map((ref) => Number(ref.id))
+        .filter(Number.isInteger)
+        .sort((a, b) => b - a);
+    },
+    ['seasons'],
+    { tags: ['firestore.seasons', 'tournaments'], revalidate: 3600 },
+  )();
+};
+
+/** Uncached read, for authorization checks that must not rely on stale data. */
+export const getFresh = async <R extends Route>(route: R, id: string): Promise<Optional<RouteMapping<R>>> => {
+  log(`Getting (uncached) ${route}/${id}`);
+  const docSnapshot = await getFirestoreInstance().collection(route).doc(id).get();
+  return docSnapshot.exists ? (docSnapshot.data() as RouteMapping<R>) : undefined;
+};
+
 export const exists = async <R extends Route>(route: R, id: string): Promise<boolean> => {
   const ref = getFirestoreInstance().collection(route).doc(id);
   const docSnapshot = await ref.get();

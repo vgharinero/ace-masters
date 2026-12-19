@@ -8,7 +8,7 @@ import type { DropdownMenuProps } from './dropdown-menu.types';
 
 // Should not withModal be handled in child?
 // This will force to use client in child but...
-export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
+export const DropdownMenu = ({ items, width, trigger }: DropdownMenuProps) => {
   return (
     <div className="relative">
       <WithModal
@@ -36,7 +36,7 @@ export const DropdownMenu = ({ items, width }: DropdownMenuProps) => {
           </div>
         )}
       >
-        <Button variant="tertiary" icon="more" />
+        {trigger ?? <Button variant="tertiary" icon="more" />}
       </WithModal>
     </div>
   );

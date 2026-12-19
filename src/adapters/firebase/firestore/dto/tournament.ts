@@ -33,6 +33,10 @@ export const TournamentSchema = z.object({
       winner: z.string(),
       finalist: z.string(),
       semifinalists: z.tuple([z.string(), z.string()]),
+      // Optional extras: the tournament is scored without them when the source does not provide them
+      most_aces: z.string().optional(),
+      most_double_faults: z.string().optional(),
+      first_round_losers: z.array(z.string()).optional(),
     })
     .optional(),
 });

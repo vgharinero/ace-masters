@@ -1,4 +1,4 @@
-import { APP_NAME, COPYRIGHT } from '@constants/texts';
+import { APP_NAME, COPYRIGHT, DESCRIPTION } from '@constants/texts';
 import { LoadingProvider } from '@contexts/loading';
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
@@ -9,16 +9,19 @@ const manrope = Manrope({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: COPYRIGHT,
+  description: DESCRIPTION,
+  authors: [{ name: COPYRIGHT }],
+  appleWebApp: { title: APP_NAME },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1.0,
+  themeColor: '#f7f7f7',
 };
 
 const RootLayout = async ({ children }: PropsWithChildren<object>) => (
-  <html lang="en">
+  <html lang="es">
     <body id="root" className={`${manrope.className} antialiased overflow-hidden`}>
       <main className="w-dvw h-dvh bg-background-base-alt overflow-hidden">
         <LoadingProvider>{children}</LoadingProvider>

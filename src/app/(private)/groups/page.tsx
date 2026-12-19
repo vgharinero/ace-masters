@@ -46,6 +46,8 @@ const GroupsPage = async () => {
               content: (
                 <ClassificationSection
                   groupId={group.id}
+                  viewer={uid}
+                  leaderMessage={group.leaderMessage}
                   members={entries(group.members).reduce(
                     (acc, [userId, points]) => {
                       acc[userId] = [users[userId], points];
@@ -56,7 +58,7 @@ const GroupsPage = async () => {
                 />
               ),
             },
-            { label: 'Logros', content: <AchievementsSection /> },
+            { label: 'Logros', content: <AchievementsSection members={Object.fromEntries(keys(group.members).map((member) => [member, users[member]]))} /> },
           ]}
         />
       </div>

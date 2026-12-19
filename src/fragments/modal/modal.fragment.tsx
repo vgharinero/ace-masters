@@ -2,7 +2,7 @@
 
 import { Icon } from '@components/icon';
 import { clsx } from 'clsx';
-import { cloneElement, Fragment, useEffect, useState } from 'react';
+import { cloneElement, Fragment, useEffect, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import type { WithModalProps } from './modal.types';
 
@@ -87,7 +87,7 @@ export const WithModal = ({ position, animated, portal = true, showBackdrop = tr
   return (
     <>
       {children &&
-        cloneElement(children, {
+        cloneElement(children as ReactElement<{ onClick?: () => void }>, {
           onClick: () => setTimeout(openModal, 10),
         })}
       {portal ? (isMounted ? createPortal(modal, document.body) : null) : modal}

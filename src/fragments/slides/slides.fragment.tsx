@@ -3,7 +3,7 @@
 import { animated, useSpring } from '@react-spring/web';
 import { useDrag } from '@use-gesture/react';
 import { clsx } from 'clsx';
-import { cloneElement, useEffect, useRef, useState } from 'react';
+import { cloneElement, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { SlidesProps } from './slides.types';
 
 export const Slides = ({ slides, onIndexChange, parentIndex, onClick, clearfix }: SlidesProps) => {
@@ -74,7 +74,7 @@ export const Slides = ({ slides, onIndexChange, parentIndex, onClick, clearfix }
       <animated.div {...bind()} className="flex h-full touch-pan-y gap-layout-08 relative" style={style}>
         {slides.map((slide, i) => (
           <div key={i} className="flex-shrink-0 basis-full flex">
-            {cloneElement(slide, { onClick })}
+            {cloneElement(slide as ReactElement<{ onClick?: () => void }>, { onClick })}
           </div>
         ))}
       </animated.div>

@@ -5,4 +5,6 @@ export type HeaderProps = {
   title: ReactNode;
   subtitle?: ReactNode;
   items?: DropdownItemProps[];
+  /** Content on the right side, used when there is no dropdown menu. */
+  action?: ReactNode;
 };
