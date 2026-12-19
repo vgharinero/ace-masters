@@ -23,7 +23,6 @@ CI ([`ci.yml`](.github/workflows/ci.yml)) runs lint, types, formatting and the b
 
 - **Design.** The UI follows the Figma design system by [Dani](https://github.com/ruizsanchezd). Use its tokens (`tailwind.fig2tw.ts`, as classes like `bg-background-base` or `px-layout-04`) and the existing `components/` and `fragments/`; build what is missing from the design system's components, without new styles. Do not redesign screens that already exist unless asked.
 - **Language.** Code, comments, commits, pull requests and docs in English; UI copy in Spanish.
-- **Attribution.** Never add `Co-Authored-By` lines or any AI attribution to commits or pull requests, and the README never mentions AI.
 - **Changes.** One pull request per change, merged with a merge commit (`gh pr merge <n> --merge --delete-branch`) once CI passes. Merging does not deploy.
 - **Scripts.** `scripts/` run on a schedule against the real database and send real notifications: try them with the `:local` commands, and run `score` or `notify` against production only when asked.
 
