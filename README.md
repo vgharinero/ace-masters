@@ -18,6 +18,8 @@ Before each tournament starts, every player picks the **winner**, the **finalist
 
 It is a mobile-first web app (the UI is in Spanish) built with Next.js App Router, React Server Components and Firebase. Tournament data comes from [ace-scout](https://github.com/vgharinero/ace-scout), its sibling project: it gathers calendars, draws and results from several free public sources and reconciles them by consensus.
 
+<img src="https://raw.githubusercontent.com/vgharinero/ace-masters/main/docs/assets/screens.png" alt="Four screens of the app with demo data: the season grouped by state, a player's picks against the official results of Roland Garros, a group leaderboard and a profile wall with messages from friends" width="100%">
+
 ## How it plays
 
 Each tournament moves through four states, derived from its dates and whether the draw is out:
@@ -45,20 +47,7 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Sources[(Wikipedia, ESPN, Tennis Abstract,<br/>Wikidata, Grand Slams)] -->|calendar, draws, results, stats| Scout[ace-scout]
-    Scout -->|tournaments| FS[(Firestore)]
-    Score[scripts/score-tournament] -->|points, leaderboards, stats| FS
-    Notify[scripts/notify-voting-closes] -->|push reminders| FCM[Cloud Messaging]
-    subgraph Next.js
-      MW[Edge middleware<br/>session cookie] --> RSC[Server Components]
-      RSC --> Actions[Server Actions]
-    end
-    RSC -->|cached reads| FS
-    Actions -->|validated writes| FS
-    Browser -->|Google sign-in| MW
-```
+<img src="https://raw.githubusercontent.com/vgharinero/ace-masters/main/docs/assets/architecture.svg" alt="One tournament through Ace Masters: every hour a GitHub Actions job runs ace-scout, which writes the draw to Firestore; players vote through the Next.js middleware and a Server Action; four hours before voting closes, Cloud Messaging reminds who has not voted; when the results land, the scoring script updates the group leaderboards and the player stats" width="100%">
 
 - **The server owns all data access.** The browser never talks to Firestore: Server Components read through a small typed adapter and every write goes through a Server Action. Firestore is only reachable with the Admin SDK.
 - **Authentication at the edge.** Users sign in with Google through Firebase Auth. [next-firebase-auth-edge](https://github.com/awinogrodzki/next-firebase-auth-edge) exchanges the ID token for a signed, HTTP-only session cookie, and the middleware validates it on every request. The Firebase client keeps no credentials in the browser.
@@ -145,6 +134,8 @@ The variables are described in [`.env.example`](.env.example).
 ```bash
 npm run score -- 2025 339    # season and tournament ID
 ```
+
+The same works from GitHub: run `sync.yml` by hand and give it a tournament ID (and its season, if not this year). Scoring also recomputes every player's stats, so it is how to fill them in after importing old seasons.
 
 ace-scout also writes the first round losers, the most aces and the most double faults once its sources confirm them; the scheduled job scores again when they arrive after the rest of the results. A tie has no leader, so that pick scores nothing. To set them by hand instead: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
 
