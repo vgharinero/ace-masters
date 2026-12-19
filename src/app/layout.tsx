@@ -1,4 +1,4 @@
-import { APP_NAME, COPYRIGHT, DESCRIPTION } from '@constants/texts';
+import { APP_NAME, COPYRIGHT, DESCRIPTION, TAGLINE } from '@constants/texts';
 import { LoadingProvider } from '@contexts/loading';
 import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
@@ -9,7 +9,7 @@ const manrope = Manrope({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: DESCRIPTION,
+  description: `${TAGLINE} ${DESCRIPTION}`,
   authors: [{ name: COPYRIGHT }],
   appleWebApp: { title: APP_NAME },
 };
