@@ -47,7 +47,7 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 
 ```mermaid
 flowchart LR
-    Sources[(Wikipedia, ESPN,<br/>Wikidata, Grand Slams)] -->|calendar, draws, results| Scout[ace-scout]
+    Sources[(Wikipedia, ESPN, Tennis Abstract,<br/>Wikidata, Grand Slams)] -->|calendar, draws, results, stats| Scout[ace-scout]
     Scout -->|tournaments| FS[(Firestore)]
     Score[scripts/score-tournament] -->|points, leaderboards, stats| FS
     Notify[scripts/notify-voting-closes] -->|push reminders| FCM[Cloud Messaging]
@@ -146,7 +146,7 @@ The variables are described in [`.env.example`](.env.example).
 npm run score -- 2025 339    # season and tournament ID
 ```
 
-ace-scout does not collect match statistics, so the most aces, most double faults and first round losers are added by hand: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`. Without them, those picks score nothing and the related achievements do not move.
+ace-scout also writes the first round losers, the most aces and the most double faults once its sources confirm them; the scheduled job scores again when they arrive after the rest of the results. A tie has no leader, so that pick scores nothing. To set them by hand instead: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
 
 **Reminders.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
 

@@ -5,8 +5,9 @@
  *   npm run score -- <season> <tournamentId> [--most-aces "<player>"] [--most-double-faults "<player>"] [--first-round-losers "<p1>,<p2>"]
  *
  * The tournament document must already contain `results` (written by ace-scout's Firestore sink).
- * ace-scout does not collect match statistics, so the optional flags let you add the most aces,
- * most double faults and first round losers by hand: they are merged into `results` first.
+ * ace-scout also writes the first round losers, the most aces and the most double faults once
+ * its sources confirm them (a tie has no leader). The optional flags set them by hand instead:
+ * they are merged into `results` first.
  *
  * After scoring, every user's `stats` (picks per country, first round exits, aces and double
  * faults hits) are recomputed from all their predictions. The app derives achievements from them.
