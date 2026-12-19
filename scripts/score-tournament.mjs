@@ -16,10 +16,10 @@
  * so groups only receive the difference. Running it twice, or again after a results
  * correction, never double counts.
  *
- * The first time a tournament is scored, every user who voted gets a notification with their
- * points and their place in each of their groups. Later runs (corrections, the statistics
- * picks arriving after the rest of the results) update the points silently. Who was told is
- * tracked in `reminders/{season}_{id}` (`scored`).
+ * The first time a vote is scored, its user gets a notification with their points and their
+ * place in each of their groups. Later runs (corrections, the statistics picks arriving after
+ * the rest of the results) update the points silently. Who was told is also tracked in
+ * `reminders/{season}_{id}` (`scored`), so a failed run never notifies twice.
  *
  * Credentials are read from the same variables as the app (see .env.example).
  * If FIRESTORE_EMULATOR_HOST is set, it runs against the local emulator instead, and lists the
@@ -181,7 +181,7 @@ const main = async () => {
   // Users may still reference groups that were deleted: skip those instead of failing the batch
   const groupIds = new Set((await db.collection('groups').select().get()).docs.map((group) => group.id));
   let scored = 0;
-  const pointsByUser = new Map();
+  const firstScored = new Map();
 
   for (const user of users.docs) {
     const voteRef = db.doc(`users/${user.id}/votes/${season}/tour/${tid}`);
@@ -228,7 +228,9 @@ const main = async () => {
     }
 
     scored += 1;
-    pointsByUser.set(user.id, points.total);
+    // Only a vote scored for the first time brings a notification: tournaments scored before
+    // this existed, or rescored after a correction, stay silent
+    if (vote.points === undefined) firstScored.set(user.id, points.total);
     console.log(`  ${user.get('nickname') ?? user.id}: ${points.total} pts${delta !== points.total ? ` (delta ${delta})` : ''}`);
   }
 
@@ -248,14 +250,14 @@ const main = async () => {
   await batcher.flush();
   console.log(`Stats refreshed for ${users.size} users`);
 
-  await notifyResults(db, { season, tid, tournament, users: users.docs, pointsByUser, groupIds });
+  await notifyResults(db, { season, tid, tournament, users: users.docs, firstScored, groupIds });
 };
 
 /** Tells each user who voted their points and places, once per tournament. */
-const notifyResults = async (db, { season, tid, tournament, users, pointsByUser, groupIds }) => {
+const notifyResults = async (db, { season, tid, tournament, users, firstScored, groupIds }) => {
   const reminderRef = db.collection('reminders').doc(`${season}_${tid}`);
   const notified = new Set((await reminderRef.get()).data()?.scored ?? []);
-  const pending = users.filter((user) => pointsByUser.has(user.id) && !notified.has(user.id));
+  const pending = users.filter((user) => firstScored.has(user.id) && !notified.has(user.id));
   if (!pending.length) return;
 
   console.log(`Notifying ${pending.length} users of their points`);
@@ -267,7 +269,7 @@ const notifyResults = async (db, { season, tid, tournament, users, pointsByUser,
 
   const sent = [];
   for (const user of pending) {
-    const points = pointsByUser.get(user.id);
+    const points = firstScored.get(user.id);
     const places = [];
     for (const groupId of (user.get('groups') ?? []).filter((id) => groupIds.has(id))) {
       const group = await getGroup(groupId);
