@@ -3,6 +3,8 @@
 import { saveNotificationsToken, updateNickname } from '@actions/user/index';
 import { updateNicknameSchema } from '@actions/user/schema';
 import { SubmitButton } from '@components/button';
+import { Typography } from '@components/typography';
+import { APP_VERSION, BUILD_ID } from '@constants/version';
 import { useLoading } from '@contexts/loading';
 import { logout } from '@firebase/auth/client';
 import { getNotificationsStatus, getNotificationsToken, type NotificationsStatus } from '@firebase/messaging/client';
@@ -79,6 +81,11 @@ export const ProfileMenu = () => {
         ...(notifications === 'default' || notifications === 'denied' ? [{ label: 'Activar notificaciones', onClick: handleNotifications }] : []),
         { label: 'Cerrar sesión', color: 'text-danger-high', onClick: handleLogout },
       ]}
+      footer={
+        <Typography variant="label" size="S" color="text-content-low">
+          Versión {APP_VERSION} · {BUILD_ID}
+        </Typography>
+      }
     />
   );
 };
