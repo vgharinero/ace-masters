@@ -16,11 +16,17 @@
  * so groups only receive the difference. Running it twice, or again after a results
  * correction, never double counts.
  *
+ * The first time a vote is scored, its user gets a notification with their points and their
+ * place in each of their groups. Later runs (corrections, the statistics picks arriving after
+ * the rest of the results) update the points silently. Who was told is also tracked in
+ * `reminders/{season}_{id}` (`scored`), so a failed run never notifies twice.
+ *
  * Credentials are read from the same variables as the app (see .env.example).
- * If FIRESTORE_EMULATOR_HOST is set, it runs against the local emulator instead.
+ * If FIRESTORE_EMULATOR_HOST is set, it runs against the local emulator instead, and lists the
+ * notifications instead of sending them.
  */
-import { cert, initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
+import { initFirestore, sendPush } from './push.mjs';
 
 /** Points for each correct pick, before applying the tournament multiplier. */
 const BASE_POINTS = { winner: 3, finalist: 2, semifinalist: 1, mostAces: 1, mostDoubleFaults: 1 };
@@ -91,6 +97,18 @@ const computeStats = async (db, uid, getTournament) => {
   return stats;
 };
 
+/** A user's place in a group, as the classification shows it: by points, ties broken by uid. */
+const placeIn = (members, uid) =>
+  Object.entries(members)
+    .sort(([uidA, pointsA], [uidB, pointsB]) => pointsB - pointsA || uidA.localeCompare(uidB))
+    .findIndex(([member]) => member === uid) + 1;
+
+/** "2.º en Los del club y 1.º en Familia" */
+const describePlaces = (places) => {
+  const parts = places.map(({ place, name }) => `${place}.º en ${name}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0];
+};
+
 /** Reads `--name value` flags after the positional arguments. */
 const parseFlags = (args) => {
   const flags = {};
@@ -99,24 +117,6 @@ const parseFlags = (args) => {
     flags[args[i].slice(2)] = args[i + 1];
   }
   return flags;
-};
-
-const initFirestore = () => {
-  const { FIREBASE_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL, FIREBASE_ADMIN_PRIVATE_KEY, FIRESTORE_EMULATOR_HOST } = process.env;
-
-  if (FIRESTORE_EMULATOR_HOST) {
-    initializeApp({ projectId: FIREBASE_PROJECT_ID ?? 'demo-ace-masters' });
-  } else {
-    initializeApp({
-      credential: cert({
-        projectId: FIREBASE_PROJECT_ID,
-        clientEmail: FIREBASE_ADMIN_CLIENT_EMAIL,
-        privateKey: FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-      }),
-    });
-  }
-
-  return getFirestore();
 };
 
 const createBatcher = (db) => {
@@ -181,6 +181,7 @@ const main = async () => {
   // Users may still reference groups that were deleted: skip those instead of failing the batch
   const groupIds = new Set((await db.collection('groups').select().get()).docs.map((group) => group.id));
   let scored = 0;
+  const firstScored = new Map();
 
   for (const user of users.docs) {
     const voteRef = db.doc(`users/${user.id}/votes/${season}/tour/${tid}`);
@@ -227,6 +228,9 @@ const main = async () => {
     }
 
     scored += 1;
+    // Only a vote scored for the first time brings a notification: tournaments scored before
+    // this existed, or rescored after a correction, stay silent
+    if (vote.points === undefined) firstScored.set(user.id, points.total);
     console.log(`  ${user.get('nickname') ?? user.id}: ${points.total} pts${delta !== points.total ? ` (delta ${delta})` : ''}`);
   }
 
@@ -245,6 +249,44 @@ const main = async () => {
   }
   await batcher.flush();
   console.log(`Stats refreshed for ${users.size} users`);
+
+  await notifyResults(db, { season, tid, tournament, users: users.docs, firstScored, groupIds });
+};
+
+/** Tells each user who voted their points and places, once per tournament. */
+const notifyResults = async (db, { season, tid, tournament, users, firstScored, groupIds }) => {
+  const reminderRef = db.collection('reminders').doc(`${season}_${tid}`);
+  const notified = new Set((await reminderRef.get()).data()?.scored ?? []);
+  const pending = users.filter((user) => firstScored.has(user.id) && !notified.has(user.id));
+  if (!pending.length) return;
+
+  console.log(`Notifying ${pending.length} users of their points`);
+  const groups = new Map();
+  const getGroup = async (id) => {
+    if (!groups.has(id)) groups.set(id, (await db.doc(`groups/${id}`).get()).data());
+    return groups.get(id);
+  };
+
+  const sent = [];
+  for (const user of pending) {
+    const points = firstScored.get(user.id);
+    const places = [];
+    for (const groupId of (user.get('groups') ?? []).filter((id) => groupIds.has(id))) {
+      const group = await getGroup(groupId);
+      if (group?.members?.[user.id] !== undefined) places.push({ place: placeIn(group.members, user.id), name: group.name });
+    }
+
+    const notice = {
+      title: `${tournament.name}: ${points === 1 ? '1 punto' : `${points} puntos`}`,
+      body: places.length ? `Vas ${describePlaces(places)}.` : 'Únete a un grupo para competir con tus amigos.',
+      link: `/tournaments/${season}/${tid}`,
+    };
+    // Users with notifications off count as told: turning them on later must not bring old results
+    const outcome = await sendPush(user, notice);
+    if (outcome === 'sent' || outcome === 'off') sent.push(user.id);
+  }
+
+  if (sent.length) await reminderRef.set({ scored: FieldValue.arrayUnion(...sent) }, { merge: true });
 };
 
 main().catch((error) => {
