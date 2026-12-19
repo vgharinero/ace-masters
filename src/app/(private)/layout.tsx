@@ -1,5 +1,6 @@
 import { PATHS } from '@constants/paths';
 import { TabGroup } from '@fragments/tab-group';
+import { UpdateNotice } from '@fragments/update-notice';
 import type { PropsWithChildren } from 'react';
 
 const PrivateLayout = ({ children }: PropsWithChildren) => {
@@ -8,7 +9,8 @@ const PrivateLayout = ({ children }: PropsWithChildren) => {
       <main className="flex-grow overflow-hidden">
         <div className="relative p-layout-04 pb-0 h-full">{children}</div>
       </main>
-      <footer>
+      <footer className="relative">
+        <UpdateNotice />
         <TabGroup
           tabs={[
             { label: 'Inicio', icon: 'home', href: PATHS.TOURNAMENTS },

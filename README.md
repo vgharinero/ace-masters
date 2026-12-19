@@ -91,7 +91,7 @@ Tournament start and end times are stored in UTC, converted from the local time 
 
 ### Design system
 
-The UI was designed in Figma by a colleague. Colors, spacing, radii and typography are exported from Figma as tokens ([`tailwind.fig2tw.ts`](tailwind.fig2tw.ts)) and consumed through Tailwind, so the code uses names like `gap-layout-08` or `bg-background-mid` instead of raw values. Components are split into `components/` (primitives such as buttons, inputs or tags) and `fragments/` (compositions such as modals, forms or swipeable slides), and `npm run new:component` scaffolds a new one with the project's conventions.
+The UI was designed in Figma by my friend [Dani](https://github.com/ruizsanchezd), and the code follows that design system. Colors, spacing, radii and typography are exported from Figma as tokens ([`tailwind.fig2tw.ts`](tailwind.fig2tw.ts)) and consumed through Tailwind, so the code uses names like `gap-layout-08` or `bg-background-mid` instead of raw values. Components are split into `components/` (primitives such as buttons, inputs or tags) and `fragments/` (compositions such as modals, forms or swipeable slides), and `npm run new:component` scaffolds a new one with the project's conventions.
 
 ## Project structure
 
@@ -157,9 +157,9 @@ Next.js 15 (App Router, Server Components, Server Actions, Edge middleware) · R
 
 ## History
 
-I built Ace Masters by hand in my spare time at the end of 2024, because a group of friends needed an app to run our predictions for ATP tournaments.
+I built Ace Masters by hand in my spare time at the end of 2024, because a group of friends needed an app to run our predictions for ATP tournaments. [Dani](https://github.com/ruizsanchezd) designed it.
 
-In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout). I also built the screens that had been designed in Figma but never implemented: achievements, the leader's message, player stats, the season selector, the extra picks and the voting reminders.
+In 2026 I prepared it for publication: dependencies were updated to patched versions, a few authorization gaps in the Server Actions were closed, scoring moved from the scraper into this repository, and the scraper was rewritten as the standalone, reusable [ace-scout](https://github.com/vgharinero/ace-scout). I also built the screens and components that had been designed in Figma but never implemented: achievements, the leader's message, player stats, the season selector, the extra picks, the voting reminders and the toast that offers a newer version.
 
 ## License
 
