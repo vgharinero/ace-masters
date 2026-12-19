@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/ace-scout
           key: ace-scout-${{ github.run_id }}
@@ -34,7 +34,7 @@ jobs:
       - name: Sync calendar, draws and results
         run: ace-scout sync --sink firestore --report report.json
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
