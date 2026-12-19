@@ -53,6 +53,7 @@ A perfect Grand Slam is worth 28 points without the extra picks, 36 with them. A
 - **Authentication at the edge.** Users sign in with Google through Firebase Auth. [next-firebase-auth-edge](https://github.com/awinogrodzki/next-firebase-auth-edge) exchanges the ID token for a signed, HTTP-only session cookie, and the middleware validates it on every request. The Firebase client keeps no credentials in the browser.
 - **Validated and authorized actions.** Actions are built with [next-safe-action](https://next-safe-action.dev): Zod validates the input, a middleware resolves the user from the session cookie, and each action checks what that user is allowed to do (only the owner removes a group, votes are only accepted while the draw is open, and so on). Every action is logged with its timing, and wall messages are rate limited.
 - **Tag-based caching.** Reads are wrapped in `unstable_cache` with tags such as `users:<uid>` or `users/<uid>/votes/<year>/tour:<id>`. Each action revalidates exactly the tags it touched, so pages stay fast without showing stale data after a change.
+- **Releases deploy, merges do not.** Vercel builds production from the `production` branch, and [`release.yml`](.github/workflows/release.yml) moves it to each GitHub release (its tag must match `package.json`). Merges to `main` and Dependabot branches deploy nothing ([`vercel.json`](vercel.json)); other branches get a preview. Players who keep the app open are offered the new version when they come back to it.
 - **Scheduled jobs on GitHub Actions.** Every hour, [`sync.yml`](.github/workflows/sync.yml) runs ace-scout, scores the tournaments whose results just landed and sends the notifications.
 - **Scoring is idempotent.** [`scripts/score-tournament.mjs`](scripts/score-tournament.mjs) compares every prediction with the results and updates group leaderboards. Each vote remembers the points it already contributed, so the script can be re-run, or run again after a results correction, without double counting.
 
@@ -115,6 +116,7 @@ scripts/
 └── new.js                    Component and fragment generator
 .github/workflows/
 ├── ci.yml                    Lint, types, formatting and build
+├── release.yml               Publishes each GitHub release to production
 └── sync.yml                  Hourly: ace-scout, scoring and notifications
 ```
 
@@ -139,6 +141,12 @@ npm run score -- 2025 339    # season and tournament ID
 The same works from GitHub: run `sync.yml` by hand and give it a tournament ID (and its season, if not this year). Scoring also recomputes every player's stats, so it is how to fill them in after importing old seasons.
 
 ace-scout also writes the first round losers, the most aces and the most double faults once its sources confirm them; the scheduled job scores again when they arrive after the rest of the results. A tie has no leader, so that pick scores nothing. To set them by hand instead: `--most-aces "G. Mpetshi Perricard" --most-double-faults "D. Medvedev" --first-round-losers "A,B"`.
+
+**Deploying.** On Vercel, set the production branch to `production` (Settings → Environments → Production). To publish, bump `version` in `package.json` on `main`, then publish a release with the matching tag:
+
+```bash
+gh release create v1.1.0 --target main --generate-notes
+```
 
 **Notifications.** Add the Web Push certificate key to `NEXT_PUBLIC_FIREBASE_VAPID_KEY` so players can turn notifications on. The scheduled job sends them, or `npm run notify` by hand.
 
