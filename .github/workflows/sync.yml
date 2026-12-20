@@ -37,9 +37,9 @@ jobs:
           path: ~/.cache/ace-scout
           key: ace-scout-${{ github.run_id }}
           restore-keys: ace-scout-
-      - run: pip install "ace-scout[firestore]"
+      - run: pip install "ace-scout[firestore]~=0.5.0" # bumped by a pull request with each ace-scout release
       - name: Sync calendar, draws and results
-        run: ace-scout sync --sink firestore --report report.json
+        run: ace-scout sync --tour atp --sink firestore --report report.json
 
       - uses: actions/setup-node@v7
         with:
