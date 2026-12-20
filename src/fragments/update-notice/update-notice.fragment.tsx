@@ -42,7 +42,7 @@ export const UpdateNotice = () => {
   if (!outdated) return null;
 
   return (
-    <div className="absolute inset-x-0 bottom-full px-layout-04 pb-layout-03">
+    <div className="absolute inset-x-0 bottom-full px-layout-04 pb-layout-03 lg:inset-x-auto lg:left-full lg:bottom-layout-05 lg:w-[400px] lg:px-layout-05 lg:pb-0">
       <Toast message="Hay una versión nueva" action={{ label: 'Recargar', onClick: () => window.location.reload() }} />
     </div>
   );

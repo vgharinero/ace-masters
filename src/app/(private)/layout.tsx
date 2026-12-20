@@ -5,11 +5,12 @@ import type { PropsWithChildren } from 'react';
 
 const PrivateLayout = ({ children }: PropsWithChildren) => {
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full lg:flex-row-reverse">
       <main className="flex-grow overflow-hidden">
-        <div className="relative p-layout-04 pb-0 h-full">{children}</div>
+        {/* Desktop pages lay out their own columns and padding */}
+        <div className="relative p-layout-04 pb-0 h-full lg:p-0">{children}</div>
       </main>
-      <footer className="relative">
+      <footer className="relative lg:h-full lg:shrink-0">
         <UpdateNotice />
         <TabGroup
           tabs={[

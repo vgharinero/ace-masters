@@ -85,7 +85,7 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
 export const FormWrapper = ({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: ReactNode }>) => (
   // The padding keeps the content, and anything pinned to its bottom like the slide dots, above the home indicator
   <div className="w-dvw h-dvh pb-safe bg-background-base-alt">
-    <div className="relative flex flex-col px-layout-04 pt-layout-04 h-full">
+    <div className="relative flex flex-col px-layout-04 pt-layout-04 h-full lg:max-w-[560px] lg:mx-auto lg:pt-layout-08">
       <div className="h-auto">
         <Header title={title} subtitle={subtitle} />
       </div>
