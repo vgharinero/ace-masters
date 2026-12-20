@@ -27,7 +27,10 @@ const TournamentPage = async ({ params }: { params: Promise<{ year: number; id: 
 
   return (
     <div className="flex flex-col h-full overflow-y-clip">
-      <BackHeader defaultRoute="/" />
+      {/* On desktop the list is right beside it */}
+      <div className="lg:hidden">
+        <BackHeader defaultRoute="/" />
+      </div>
       <Header title={title} subtitle={subtitle} />
       {
         {

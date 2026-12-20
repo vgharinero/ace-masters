@@ -76,6 +76,8 @@ export const Button = ({ variant = 'primary', disabled, danger, width = 'hug', l
 
 export const SubmitButton = ({ label }: { label: string }) => (
   <footer className="fixed inset-x-0 bottom-0 bg-background-base px-layout-04 pt-layout-03 pb-layout-03-safe border-t-width-m border-low">
-    <Button width="fill" label={label} type="submit" />
+    <div className="lg:max-w-[560px] lg:mx-auto">
+      <Button width="fill" label={label} type="submit" />
+    </div>
   </footer>
 );

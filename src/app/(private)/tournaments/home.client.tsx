@@ -22,6 +22,24 @@ export const ScrollHandler = ({ targetIds }: { targetIds: string[] }) => {
   return null; // No UI needed
 };
 
+// Same breakpoint as Tailwind's lg, where the list and a tournament fit side by side
+const DESKTOP = '(min-width: 1024px)';
+
+/** On desktop, replaces the bare list with it plus a tournament open beside it. */
+export const OpenOnDesktop = ({ href }: { href: string }) => {
+  const router = useRouter();
+
+  useEffect(() => {
+    const media = window.matchMedia(DESKTOP);
+    const open = () => media.matches && router.replace(href);
+    open();
+    media.addEventListener('change', open);
+    return () => media.removeEventListener('change', open);
+  }, [href, router]);
+
+  return null;
+};
+
 export const SeasonSelector = ({ season, seasons }: { season: number; seasons: number[] }) => {
   const router = useRouter();
   const { showLoading, hideLoading } = useLoading();

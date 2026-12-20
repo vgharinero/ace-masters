@@ -18,7 +18,13 @@ export const TournamentLocation = ({ country, flag, cities }: Pick<Tournament, '
 
 export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
   const card = (
-    <div className="w-full rounded-m overflow-hidden bg-background-base border-width-m border-low">
+    <div
+      className={clsx(
+        'w-full rounded-m overflow-hidden bg-background-base border-width-m border-low',
+        // The open tournament, when the list sits beside it on desktop
+        'lg:group-data-[active=true]:[outline:2px_solid_rgb(var(--tokens-color-highlight-high))] lg:group-data-[active=true]:[outline-offset:-1px]',
+      )}
+    >
       {state !== 'old' && (
         <div
           className={clsx(
@@ -64,5 +70,11 @@ export const TournamentCard = ({ tournament, state }: TournamentCardProps) => {
     </div>
   );
 
-  return state !== 'next' ? <Link href={`/tournaments/${tournament.season}/${tournament.id}`}>{card}</Link> : card;
+  return state !== 'next' ? (
+    <Link href={`/tournaments/${tournament.season}/${tournament.id}`} className="group">
+      {card}
+    </Link>
+  ) : (
+    card
+  );
 };

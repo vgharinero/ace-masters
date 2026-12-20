@@ -150,10 +150,10 @@ export const VoteForm = ({
             valuesRef.current = values;
             return (
               <WithModal
-                position={['bottom-0']}
+                position={['bottom-0', 'lg:left-1/2', 'lg:-translate-x-1/2']}
                 animated="bottom_top"
                 content={(hideModal) => (
-                  <div className="w-dvw bg-background-base flex flex-col gap-layout-04 px-layout-05 pt-layout-05 pb-layout-05-safe rounded-t-l">
+                  <div className="w-dvw lg:w-[480px] bg-background-base flex flex-col gap-layout-04 px-layout-05 pt-layout-05 pb-layout-05-safe rounded-t-l">
                     <Typography variant="title" size="S">
                       ¿Cómo quieres nombrarle?
                     </Typography>
