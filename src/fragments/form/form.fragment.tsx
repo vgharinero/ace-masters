@@ -83,8 +83,9 @@ export const Form = <ServerError, S extends Schema, BAS extends readonly Schema[
 // TODO: makes sense here? Maybe modal?
 // Change children by only form?
 export const FormWrapper = ({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: ReactNode }>) => (
-  <div className="w-dvw h-dvh bg-background-base-alt">
-    <div className="flex flex-col px-layout-04 pt-layout-04 h-full">
+  // The padding keeps the content, and anything pinned to its bottom like the slide dots, above the home indicator
+  <div className="w-dvw h-dvh pb-safe bg-background-base-alt">
+    <div className="relative flex flex-col px-layout-04 pt-layout-04 h-full">
       <div className="h-auto">
         <Header title={title} subtitle={subtitle} />
       </div>
