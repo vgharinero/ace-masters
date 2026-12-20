@@ -18,7 +18,8 @@ const manifest = (): MetadataRoute.Manifest => ({
     { src: '/images/shared/icon-512.png', sizes: '512x512', type: 'image/png' },
     { src: '/images/shared/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
     { src: '/images/shared/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    // No icon.svg here: it turns the crown white in dark mode for the browser tab, and Android would
+    // draw that white crown on the light splash. The installed app always shows these fixed colours.
   ],
 });
 
